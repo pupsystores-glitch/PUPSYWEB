@@ -2727,6 +2727,7 @@ function openAddProductModal() {
   resetProductSaveStatus();
   stagedProductImageUploads.clear();
   document.getElementById('form-product-id').value = '';
+  document.getElementById('product-delete-button').classList.add('hidden');
   document.getElementById('form-product-coming-soon').checked = false;
   document.getElementById('form-product-collection').value = activeCollectionId;
   detailFieldsCollectionId = null;
@@ -2745,6 +2746,7 @@ function openEditProductModal(id) {
   document.getElementById('modal-title').textContent = 'პროდუქტის რედაქტირება';
   document.getElementById('product-submit-button').textContent = 'კორექტირება';
   document.getElementById('form-product-id').value = product.id;
+  document.getElementById('product-delete-button').classList.remove('hidden');
   document.getElementById('form-product-title').value = product.title;
   document.getElementById('form-product-title-en').value = product.raw.titleEn || '';
   document.getElementById('form-product-collection').value = product.collectionId;
@@ -3021,6 +3023,13 @@ async function deleteProduct(id) {
     showToast('პროდუქტი წაიშალა');
   } catch (error) { showToast(error.message || 'პროდუქტის წაშლა ვერ მოხერხდა', 'error'); }
   finally { productWriteInProgress = false; }
+}
+
+async function deleteProductFromModal() {
+  const id = document.getElementById('form-product-id').value;
+  if (!id) return;
+  await deleteProduct(id);
+  if (!products.some(product => product.id === id)) closeProductModal();
 }
 
 function renderMediaGallery() {

@@ -40,7 +40,7 @@ quick-add-product,
   max-width: calc(100% - 12px);
   min-height: 20px;
   height: auto;
-  padding: 3px 7px;
+  padding: 4px 7px 2px;
   border: 0;
   border-radius: 999px;
   background: #8a4d2e;
@@ -60,7 +60,7 @@ quick-add-product,
   width: max-content;
   max-width: 100%;
   margin: 6px 0 10px;
-  padding: 6px 10px;
+  padding: 7px 10px 5px;
   border-radius: 999px;
   background: #8a4d2e;
   color: #fff;
