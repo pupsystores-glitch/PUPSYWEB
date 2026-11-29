@@ -806,6 +806,12 @@ function renderDesktopNavImageControls(doc) {
     section.innerHTML = '<div><h4 class="text-xs font-bold text-amber-200">Desktop ნავბარის ფოტოები</h4><p class="mt-1 text-[11px] text-slate-400">აირჩიეთ ფოტო და დააჭირეთ „ყველგან შეცვლას“. ცვლილება საიტის ყველა გვერდზე გავრცელდება.</p></div><div data-nav-image-list class="space-y-2"></div>';
     controls.insertBefore(section, document.getElementById('site-editor-media-tools'));
   }
+  section.classList.add('hidden');
+  doc.addEventListener('click', event => {
+    const target = event.target instanceof doc.defaultView.Element ? event.target : event.target?.parentElement;
+    const clickedNavbar = Boolean(target?.closest('header, [data-header-height], .header__desktop, .menu__item, hover-disclosure'));
+    section.classList.toggle('hidden', !clickedNavbar);
+  }, true);
   const list = section.querySelector('[data-nav-image-list]');
   const images = [...doc.querySelectorAll('hover-disclosure.grandparent--all-images .header__dropdown__image img')];
   images.forEach((sourceImage, slot) => {
