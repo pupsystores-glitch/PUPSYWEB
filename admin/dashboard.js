@@ -710,6 +710,10 @@ function ensureEditorComingSoonControl() {
     checkbox.type = 'checkbox';
     checkbox.id = 'site-editor-product-coming-soon';
     checkbox.className = 'accent-indigo-500';
+    checkbox.addEventListener('change', () => {
+      if (editorSelection) editorSelection.comingSoon = checkbox.checked;
+      updateEditorComingSoonPreview(checkbox.checked);
+    });
     const text = document.createElement('span');
     text.textContent = 'პროდუქტი მალე დაგვემატება';
     label.append(checkbox, text);
@@ -764,10 +768,11 @@ function updateEditorComingSoonPreview(enabled) {
     return;
   }
   if (!card) return;
-  card.querySelector('.cms-product-card__badge')?.remove();
+  card.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]')?.remove();
   if (enabled) {
     const badge = doc.createElement('span');
     badge.className = 'cms-product-card__badge';
+    badge.dataset.adminComingSoonBadge = '';
     badge.setAttribute('role', 'status');
     badge.textContent = 'პროდუქტი მალე დაგვემატება';
     badge.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(40,28,20,.2);';
@@ -1385,6 +1390,17 @@ function updateStaticProductPrice(cardHtml, price) {
   return cardHtml.slice(0, range.start) + updated + cardHtml.slice(range.end);
 }
 
+function updateStaticProductComingSoon(cardHtml, enabled) {
+  const marker = /<span\b(?=[^>]*\bdata-admin-coming-soon-badge(?:\s|=|>))[^>]*>[\s\S]*?<\/span\s*>/gi;
+  cardHtml = cardHtml.replace(marker, '');
+  if (!enabled) return cardHtml;
+  const openingTag = /^\s*<[a-z][\w-]*\b[^>]*>/i.exec(cardHtml);
+  if (!openingTag) return cardHtml;
+  const badge = '<span data-admin-coming-soon-badge="" class="cms-product-card__badge" role="status" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(40,28,20,.2);">პროდუქტი მალე დაგვემატება</span>';
+  const insertAt = openingTag.index + openingTag[0].length;
+  return cardHtml.slice(0, insertAt) + badge + cardHtml.slice(insertAt);
+}
+
 function updateStaticProductLink(cardHtml, previous, next) {
   if (!previous || !next) return cardHtml;
   const encodedPrevious = escapeHtmlAttribute(previous);
@@ -1772,6 +1788,7 @@ async function saveSelectedProduct() {
       let cardHtml = updateStaticProductTitle(linkedCard, title);
       cardHtml = updateStaticProductPrice(cardHtml, price);
       cardHtml = updateStaticProductColors(cardHtml, colors, page.content, primaryColor);
+      cardHtml = updateStaticProductComingSoon(cardHtml, document.getElementById('site-editor-product-coming-soon').checked);
       const updated = page.content.slice(0, range.start) + cardHtml + page.content.slice(range.end);
       stageEditorHtml(editorSelection.page, page.sha, updated, `Edit product on ${editorSelection.page}`);
       htmlStaged = true;
@@ -1810,7 +1827,7 @@ async function saveSelectedProduct() {
   editorPrimaryColor = primaryColor;
   editorSelection.productPrimaryColor = primaryColor;
   editorSelection.productColors = colors;
-  editorSelection.comingSoon = product?.raw?.comingSoon === true;
+  editorSelection.comingSoon = document.getElementById('site-editor-product-coming-soon').checked;
   updateEditorComingSoonPreview(editorSelection.comingSoon);
   if (editorSelection.isProductDetail) updateEditorProductDetailPreview(colors, primaryColor);
   else updateEditorProductPreview(title, price, colors, primaryColor);
