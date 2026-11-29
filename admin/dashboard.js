@@ -699,6 +699,53 @@ function clearEditorSelection() {
   document.getElementById('site-editor-status').textContent = '';
 }
 
+function ensureEditorComingSoonControl() {
+  const tools = document.getElementById('site-editor-product-tools');
+  if (!tools || document.getElementById('site-editor-product-coming-soon')) return;
+  const label = document.createElement('label');
+  label.htmlFor = 'site-editor-product-coming-soon';
+  label.className = 'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 cursor-pointer';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.id = 'site-editor-product-coming-soon';
+  checkbox.className = 'accent-indigo-500';
+  const text = document.createElement('span');
+  text.textContent = 'პროდუქტი მალე დაგვემატება';
+  label.append(checkbox, text);
+  tools.prepend(label);
+}
+
+function updateEditorComingSoonPreview(enabled) {
+  const selection = editorSelection;
+  const card = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
+  const doc = editorSelectedNode?.ownerDocument;
+  if (!selection || !doc) return;
+  if (selection.isProductDetail) {
+    const wrapper = doc.querySelector('.product__title__wrapper');
+    wrapper?.querySelector('[data-cms-coming-soon]')?.remove();
+    if (enabled && wrapper) {
+      const badge = doc.createElement('span');
+      badge.dataset.cmsComingSoon = '';
+      badge.className = 'cms-product-coming-soon';
+      badge.textContent = 'პროდუქტი მალე დაგვემატება';
+      badge.setAttribute('role', 'status');
+      badge.style.cssText = 'display:inline-flex;align-items:center;width:max-content;margin:8px 0 12px;padding:8px 14px;border-radius:999px;background:#8a4d2e;color:#fff;font-size:13px;font-weight:700;line-height:1.2;';
+      wrapper.append(badge);
+    }
+    return;
+  }
+  if (!card) return;
+  card.querySelector('.cms-product-card__badge')?.remove();
+  if (enabled) {
+    const badge = doc.createElement('span');
+    badge.className = 'cms-product-card__badge';
+    badge.setAttribute('role', 'status');
+    badge.textContent = 'პროდუქტი მალე დაგვემატება';
+    badge.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(40,28,20,.2);';
+    card.append(badge);
+  }
+}
+
 function bindEditorFrame() {
   const frame = document.getElementById('site-editor-frame');
   try {
@@ -843,6 +890,8 @@ function bindEditorFrame() {
       document.getElementById('site-editor-link-tools').classList.toggle('hidden', !editorSelection.navigation);
       document.getElementById('site-editor-link-value').value = editorSelection.navigation?.value || '';
       document.getElementById('site-editor-product-tools').classList.toggle('hidden', !isProductCard && !editorSelection.isProductDetail);
+      ensureEditorComingSoonControl();
+      document.getElementById('site-editor-product-coming-soon').checked = loadedProduct?.raw?.comingSoon === true;
       if (mediaTagName === 'video') preview.classList.add('hidden');
       else if (backgroundElement) {
         preview.src = backgroundUrl;
@@ -1714,6 +1763,7 @@ async function saveSelectedProduct() {
       product.raw.colors = colors;
       product.raw.primaryColor = primaryColor;
       product.raw.colorsEnabled = colors.length > 0;
+      product.raw.comingSoon = document.getElementById('site-editor-product-coming-soon').checked;
       if (linkChanged) {
         if (linkField) product.raw.productLink = linkField;
         else delete product.raw.productLink;
@@ -1731,6 +1781,8 @@ async function saveSelectedProduct() {
   editorPrimaryColor = primaryColor;
   editorSelection.productPrimaryColor = primaryColor;
   editorSelection.productColors = colors;
+  editorSelection.comingSoon = product?.raw?.comingSoon === true;
+  updateEditorComingSoonPreview(editorSelection.comingSoon);
   if (editorSelection.isProductDetail) updateEditorProductDetailPreview(colors, primaryColor);
   else updateEditorProductPreview(title, price, colors, primaryColor);
   if (linkChanged) {
