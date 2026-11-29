@@ -692,6 +692,7 @@ function clearEditorSelection() {
   const preview = document.getElementById('site-editor-selected-image');
   preview?.classList.add('hidden');
   document.getElementById('site-editor-media-tools')?.classList.remove('hidden');
+  ensureEditorProductSectionDeleteControl();
   document.getElementById('site-editor-text-tools')?.classList.add('hidden');
   document.getElementById('site-editor-link-tools')?.classList.add('hidden');
   document.getElementById('site-editor-product-tools')?.classList.add('hidden');
@@ -746,6 +747,22 @@ function ensureEditorComingSoonControl() {
     });
     tools.prepend(button);
   }
+}
+
+function ensureEditorProductSectionDeleteControl() {
+  const tools = document.getElementById('site-editor-media-tools');
+  if (!tools) return;
+  let button = document.getElementById('site-editor-delete-product-section');
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'site-editor-delete-product-section';
+    button.className = 'hidden w-full rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/20';
+    button.textContent = 'პროდუქტის სექციის წაშლა';
+    button.addEventListener('click', () => deleteEditorSelection({ section: true }));
+    tools.append(button);
+  }
+  button.classList.toggle('hidden', !editorSelection?.isProductCard);
 }
 
 function updateEditorComingSoonPreview(enabled) {
@@ -918,6 +935,7 @@ function bindEditorFrame() {
       const preview = document.getElementById('site-editor-selected-image');
       const isMedia = Boolean(mediaElement || backgroundElement);
       document.getElementById('site-editor-media-tools').classList.toggle('hidden', !isMedia);
+      ensureEditorProductSectionDeleteControl();
       document.getElementById('site-editor-text-tools').classList.toggle('hidden', isMedia);
       document.getElementById('site-editor-link-tools').classList.toggle('hidden', !editorSelection.navigation);
       document.getElementById('site-editor-link-value').value = editorSelection.navigation?.value || '';
@@ -1936,9 +1954,25 @@ function selectEditorParent() {
   parent.dispatchEvent(event);
 }
 
-async function deleteEditorSelection() {
+async function deleteEditorSelection(options = {}) {
   if (!editorSelection) return;
-  if (['img', 'video'].includes(editorSelection.tagName) || editorSelection.mediaTagName === 'background') return deleteEditorImage();
+  const deleteProductSection = options.section === true;
+  if (deleteProductSection) {
+    if (!editorSelection.isProductCard) return;
+    const card = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
+    if (!card) return;
+    editorSelection = {
+      ...editorSelection,
+      tagName: card.tagName.toLowerCase(),
+      id: card.id,
+      className: card.className?.toString() || '',
+      identityClass: editorSelection.productIdentityClass,
+      occurrence: editorSelection.productOccurrence || 0,
+    };
+    editorSelectedNode = card;
+  } else if (['img', 'video'].includes(editorSelection.tagName) || editorSelection.mediaTagName === 'background') {
+    return deleteEditorImage();
+  }
   if (!window.confirm('მონიშნული ელემენტი ან სექცია მთლიანად წაიშალოს?')) return;
   const status = document.getElementById('site-editor-status');
   status.textContent = 'ელემენტი იშლება…';
@@ -1946,7 +1980,13 @@ async function deleteEditorSelection() {
     const productHref = editorSelection.productHref || editorSelection.href || '';
     const productRoute = /(?:^|\/)product-pages\/([^/?#]+)\.html|(?:^|\/)products\/([^/?#]+)/i.exec(productHref);
     const hiddenProductSlug = decodeURIComponent(productRoute?.[1] || productRoute?.[2] || '');
-    if (editorSelection.isProductCard && editorSelection.productTagName === 'a' && editorSelection.productIdentityClass === 'cms-product-card') {
+    if (deleteProductSection && editorSelection.isCmsProductCard) {
+      const pending = pendingEditorHtml.get(editorSelection.page);
+      const page = pending || await editorHtmlFile(editorSelection.page);
+      const slug = editorSelection.productSlug || hiddenProductSlug;
+      if (!stageEditorHiddenProduct(page, slug)) throw new Error('Selected product could not be identified for section deletion.');
+      (editorSelectedNode?.closest('.cms-product-card') || editorSelectedNode)?.remove();
+    } else if (editorSelection.isProductCard && editorSelection.productTagName === 'a' && editorSelection.productIdentityClass === 'cms-product-card') {
       const pending = pendingEditorHtml.get(editorSelection.page);
       const page = pending || await editorHtmlFile(editorSelection.page);
       const slugMatch = (editorSelection.productHref || editorSelection.href || '').match(/product-pages\/([^/?#]+)\.html/i);
@@ -1971,6 +2011,8 @@ async function deleteEditorSelection() {
     }
     editorSelection = null;
     editorSelectedNode = null;
+    document.getElementById('site-editor-media-tools').classList.add('hidden');
+    document.getElementById('site-editor-selected-image').classList.add('hidden');
     document.getElementById('site-editor-text-tools').classList.add('hidden');
     document.getElementById('site-editor-product-tools').classList.add('hidden');
     status.textContent = 'Deleted in preview. Click Save changes below to publish.';
@@ -2345,6 +2387,7 @@ async function deleteEditorImage() {
     if (editorSelection.mediaTagName !== 'background') (editorSelectedNode?.closest('picture') || editorSelectedNode)?.remove();
     editorSelection = null;
     editorSelectedNode = null;
+    ensureEditorProductSectionDeleteControl();
     status.textContent = 'Image removed from preview. Click Save changes below to publish.';
 
   } catch (error) { status.textContent = error.message || 'ფოტოს წაშლა ვერ მოხერხდა.'; }
