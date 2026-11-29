@@ -808,6 +808,57 @@ function renderDesktopNavImageControls(doc) {
   }
   const list = section.querySelector('[data-nav-image-list]');
   const images = [...doc.querySelectorAll('hover-disclosure.grandparent--all-images .header__dropdown__image img')];
+  images.forEach((sourceImage, slot) => {
+    const card = sourceImage.closest('.header__dropdown__image');
+    if (!card || card.querySelector(`[data-admin-nav-photo-editor="${slot}"]`)) return;
+    if (doc.defaultView.getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    const file = doc.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/*';
+    file.hidden = true;
+    file.addEventListener('click', event => event.stopPropagation());
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'admin-nav-photo-edit';
+    button.dataset.adminNavPhotoEditor = String(slot);
+    button.textContent = 'შეცვალე ფოტო';
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      file.click();
+    });
+    file.addEventListener('change', async () => {
+      const selectedFile = file.files?.[0];
+      const status = document.getElementById('site-editor-status');
+      if (!selectedFile) return;
+      button.disabled = true;
+      button.textContent = 'იტვირთება…';
+      status.textContent = 'ფოტო ინიშნება საიტის ყველა გვერდისთვის…';
+      let media;
+      try {
+        media = await uploadEditorMedia(selectedFile);
+        const count = await stageDesktopProductNavImageGlobally({ desktopNavImageSlot: slot }, media.stagedUrl);
+        sourceImage.removeAttribute('srcset');
+        sourceImage.removeAttribute('data-src');
+        sourceImage.src = media.url;
+        const panelPreview = list.children[slot]?.querySelector('img');
+        if (panelPreview) panelPreview.src = media.url;
+        file.value = '';
+        status.textContent = `ფოტო ${count} გვერდზე მოინიშნა. საიტზე ასასახად დააჭირეთ „ცვლილებების შენახვას“.`;
+      } catch (error) {
+        if (media?.stagedUrl && pendingEditorAssets.has(media.stagedUrl)) {
+          URL.revokeObjectURL(pendingEditorAssets.get(media.stagedUrl).previewUrl);
+          pendingEditorAssets.delete(media.stagedUrl);
+          updateEditorSaveButton();
+        }
+        status.textContent = error.message || 'ფოტოს შეცვლა ვერ მოხერხდა.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'შეცვალე ფოტო';
+      }
+    });
+    card.append(file, button);
+  });
   list.replaceChildren();
   section.classList.toggle('hidden', !images.length);
   images.forEach((sourceImage, slot) => {
@@ -877,7 +928,7 @@ function bindEditorFrame() {
     boundEditorDocuments.add(doc);
     const editorStyle = doc.createElement('style');
     editorStyle.dataset.adminEditorStyles = 'true';
-    editorStyle.textContent = '*{cursor:crosshair!important}';
+    editorStyle.textContent = '*{cursor:crosshair!important}.admin-nav-photo-edit{position:absolute;z-index:100001;top:8px;right:8px;display:none;padding:8px 10px;border:0;border-radius:6px;background:#b45309;color:#fff;font:600 12px sans-serif;cursor:pointer!important;box-shadow:0 2px 8px #0006}.header__dropdown__image:hover .admin-nav-photo-edit,.admin-nav-photo-edit:focus-visible{display:block}.admin-nav-photo-edit:disabled{opacity:.7}';
     (doc.head || doc.documentElement).append(editorStyle);
     previewSharedProductFooter(doc);
     doc.defaultView.addEventListener('click', event => {
