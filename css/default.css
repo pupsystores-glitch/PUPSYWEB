@@ -327,3 +327,11 @@ svg.wlh-svg-Icon path {
     }
 }
 
+@media (min-width: 990px) {
+    hover-disclosure.grandparent--all-images .header__dropdown__image .hero__title {
+        color: #fff !important;
+        -webkit-text-fill-color: #fff !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72), 0 0 5px rgba(0, 0, 0, 0.32) !important;
+    }
+}
+
