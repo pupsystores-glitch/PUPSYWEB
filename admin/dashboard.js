@@ -721,7 +721,7 @@ function bindEditorFrame() {
       event.stopImmediatePropagation();
       const target = event.target instanceof doc.defaultView.Element ? event.target : event.target?.parentElement;
       if (!target) return;
-      const clicked = target.closest('img, video, h1, h2, h3, h4, h5, p, button, a, li, span, strong, label, summary, section, article, div');
+      const clicked = target.closest('button') || target.closest('img, video, h1, h2, h3, h4, h5, p, a, li, span, strong, label, summary, section, article, div');
       const anchor = target.closest('a[data-admin-original-href], a[data-admin-original-product-link], a[data-product-link], a[href]');
       const card = target.closest('.cms-product-card, .product-item, .product-card')
         || anchor?.closest('.cms-product-card, .product-item, .product-card');
@@ -831,7 +831,7 @@ function bindEditorFrame() {
         attributeValue,
         resolvedSrc: backgroundUrl || mediaElement?.currentSrc || mediaElement?.src || '',
         alt: element.alt || '',
-        canEditText: (!element.children.length && !['img', 'video', 'input', 'br', 'hr'].includes(tagName)) || Boolean(productField),
+        canEditText: tagName === 'button' || (!element.children.length && !['img', 'video', 'input', 'br', 'hr'].includes(tagName)) || Boolean(productField),
         editTextValue: fieldValue !== undefined
           ? (productField === 'price' && Number.isFinite(Number(fieldValue)) ? Number(fieldValue).toFixed(2) : String(fieldValue))
           : element.textContent.trim(),
