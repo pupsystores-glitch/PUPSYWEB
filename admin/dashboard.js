@@ -896,14 +896,21 @@ function bindEditorFrame() {
       event.stopImmediatePropagation();
       const target = event.target instanceof doc.defaultView.Element ? event.target : event.target?.parentElement;
       if (!target) return;
-      const clicked = target.closest('button') || target.closest('img, video, h1, h2, h3, h4, h5, p, a, li, span, strong, label, summary, section, article, div');
+      const desktopNavCard = target.closest('.header__dropdown__image');
+      const desktopNavImage = desktopNavCard?.querySelector('img');
+      const navImageTools = document.getElementById('site-editor-nav-image-tools');
+      if (navImageTools && target.closest('header, [data-header-height], .header__desktop, .menu__item, hover-disclosure')) {
+        navImageTools.classList.remove('hidden');
+        navImageTools.style.removeProperty('display');
+      }
+      const clicked = desktopNavImage || target.closest('button') || target.closest('img, video, h1, h2, h3, h4, h5, p, a, li, span, strong, label, summary, section, article, div');
       const anchor = target.closest('a[data-admin-original-href], a[data-admin-original-product-link], a[data-product-link], a[href]');
       const card = target.closest('.cms-product-card, .product-item, .product-card')
         || anchor?.closest('.cms-product-card, .product-item, .product-card');
       const navigation = editorNavigation(target);
       const productLink = navigation && card?.contains(navigation.element)
         && navigation.element.matches('.cms-product-card__link, .product-link, [data-product-link]');
-      let element = clicked || target;
+      let element = desktopNavImage || clicked || target;
       if (!(element instanceof doc.defaultView.HTMLElement)) return;
       let backgroundElement = null;
       let backgroundUrl = '';
