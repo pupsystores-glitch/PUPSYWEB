@@ -14,3 +14,10 @@ header a[href="/cart/"],
 .wishlisthero-floating {
   display: none !important;
 }
+
+/* Product cards on the home and catalog pages should open the product page,
+   without the theme's quick-add or add-to-cart controls. */
+quick-add-product,
+.quick-add__holder[data-quick-add-holder] {
+  display: none !important;
+}

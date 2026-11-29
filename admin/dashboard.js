@@ -701,18 +701,47 @@ function clearEditorSelection() {
 
 function ensureEditorComingSoonControl() {
   const tools = document.getElementById('site-editor-product-tools');
-  if (!tools || document.getElementById('site-editor-product-coming-soon')) return;
-  const label = document.createElement('label');
-  label.htmlFor = 'site-editor-product-coming-soon';
-  label.className = 'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 cursor-pointer';
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.id = 'site-editor-product-coming-soon';
-  checkbox.className = 'accent-indigo-500';
-  const text = document.createElement('span');
-  text.textContent = 'პროდუქტი მალე დაგვემატება';
-  label.append(checkbox, text);
-  tools.prepend(label);
+  if (!tools) return;
+  if (!document.getElementById('site-editor-product-coming-soon')) {
+    const label = document.createElement('label');
+    label.htmlFor = 'site-editor-product-coming-soon';
+    label.className = 'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 cursor-pointer';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'site-editor-product-coming-soon';
+    checkbox.className = 'accent-indigo-500';
+    const text = document.createElement('span');
+    text.textContent = 'პროდუქტი მალე დაგვემატება';
+    label.append(checkbox, text);
+    tools.prepend(label);
+  }
+  if (!document.getElementById('site-editor-full-product-edit')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'site-editor-full-product-edit';
+    button.className = 'w-full rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-2.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/20';
+    button.textContent = 'პროდუქტის ყველა დეტალის რედაქტირება';
+    button.addEventListener('click', async () => {
+      const status = document.getElementById('site-editor-status');
+      const selection = editorSelection;
+      if (!selection?.isProductCard && !selection?.isProductDetail) return;
+      button.disabled = true;
+      try {
+        const record = await findEditorProduct(selection);
+        if (editorSelection !== selection) return;
+        const product = products.find(item => item.raw?.slug === record?.slug
+          || productSlugFromTitle(item.title) === record?.slug
+          || item.title === selection.productTitle);
+        if (!product) throw new Error('პროდუქტი კატალოგში ვერ მოიძებნა.');
+        openEditProductModal(product.id);
+      } catch (error) {
+        status.textContent = error.message || 'პროდუქტის რედაქტორის გახსნა ვერ მოხერხდა.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+    tools.prepend(button);
+  }
 }
 
 function updateEditorComingSoonPreview(enabled) {
@@ -1806,7 +1835,7 @@ async function saveSelectedProduct() {
   status.textContent = 'ცვლილება გამოჩნდა 1:1 ხედში. საიტზე ასასახად დააჭირეთ მთავარ შენახვას.';
 }
 async function deleteSelectedProduct() {
-  if (!editorSelection?.isProductCard) return;
+  if (!editorSelection?.isProductCard && !editorSelection?.isProductDetail) return;
   if (!window.confirm('პროდუქტი და მისი ფერის ვარიანტები წაიშალოს?')) return;
   const status = document.getElementById('site-editor-status');
   status.textContent = 'პროდუქტი იშლება…';
@@ -1820,8 +1849,11 @@ async function deleteSelectedProduct() {
       stageEditorJson(product.path, product.file);
       pendingProductRoutes.add(product.slug);
       updateEditorSaveButton();
-      (editorSelectedNode?.closest('.cms-product-card, .product-item, [class*="product-card"], [class*="product-item"]') || editorSelectedNode)?.remove();
+      if (editorSelection.isProductCard) {
+        (editorSelectedNode?.closest('.cms-product-card, .product-item, [class*="product-card"], [class*="product-item"]') || editorSelectedNode)?.remove();
+      }
     } else {
+      if (editorSelection.isProductDetail) throw new Error('პროდუქტი კატალოგში ვერ მოიძებნა და წასაშლელად ვერ მოინიშნა.');
       const pending = pendingEditorHtml.get(editorSelection.page);
       const page = pending || await editorHtmlFile(editorSelection.page);
       const range = productCardRange(page.content, editorSelection);
