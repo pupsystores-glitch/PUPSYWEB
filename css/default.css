@@ -335,3 +335,26 @@ svg.wlh-svg-Icon path {
     }
 }
 
+@media (min-width: 990px) and (hover: hover) {
+    .flickity-prev-next-button:before {
+        top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: 50% !important;
+        width: 8px !important;
+        height: 8px !important;
+        margin: -4px 0 0 -4px !important;
+        background: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        border-top: 2px solid #49382f;
+        border-right: 2px solid #49382f;
+        border-radius: 0 !important;
+        transform: rotate(45deg);
+    }
+
+    .flickity-prev-next-button.previous:before {
+        transform: rotate(-135deg);
+    }
+}
+
