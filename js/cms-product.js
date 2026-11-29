@@ -609,7 +609,6 @@
       badge.className = "cms-product-coming-soon";
       badge.textContent = "მალე დაგვემატება";
       badge.setAttribute("role", "status");
-      badge.style.cssText = "display:inline-flex;align-items:center;width:max-content;margin:8px 0 12px;padding:8px 14px;border-radius:999px;background:#8a4d2e;color:#fff;font-size:13px;font-weight:700;line-height:1.2;";
       titleWrapper.append(badge);
       window.PupsyComingSoonVotes?.mount(productSlug(product), product.title || "პროდუქტი", titleWrapper);
     }

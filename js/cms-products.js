@@ -159,8 +159,6 @@
       badgeText.className = "cms-product-card__badge-text";
       badgeText.lang = "ka";
       badgeText.textContent = "მალე დაგვემატება";
-      badge.style.cssText = "position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;text-size-adjust:100%;-webkit-text-size-adjust:100%;box-shadow:0 2px 8px rgba(40,28,20,.2);";
-      badgeText.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;padding:0;font-family:inherit;font-size:inherit;font-weight:inherit;text-align:center;line-height:1;letter-spacing:0;transform:none;";
       badge.append(badgeText);
       badge.setAttribute("role", "status");
       card.append(badge);

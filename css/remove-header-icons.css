@@ -21,3 +21,53 @@ quick-add-product,
 .quick-add__holder[data-quick-add-holder] {
   display: none !important;
 }
+
+/* Keep the coming-soon pill inside its card and scale it to the available width. */
+.cms-product-card,
+.product-item,
+.product-card { position: relative; }
+.cms-product-card__badge,
+[data-admin-coming-soon-badge] {
+  position: absolute;
+  top: clamp(5px, 1vw, 9px);
+  right: clamp(5px, 1vw, 9px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  min-height: 20px;
+  height: auto;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: #8a4d2e;
+  color: #fff;
+  font: 650 clamp(8px, 2.4vw, 11px)/1.2 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  box-shadow: 0 2px 7px rgba(40, 28, 20, .18);
+}
+.cms-product-card__badge-text { position: static; display: inline; margin: 0; padding: 0; font: inherit; line-height: inherit; }
+.cms-product-coming-soon {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 6px 0 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #8a4d2e;
+  color: #fff;
+  font-size: clamp(10px, 1.5vw, 12px);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

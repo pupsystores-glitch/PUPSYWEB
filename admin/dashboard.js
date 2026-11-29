@@ -760,9 +760,8 @@ function updateEditorComingSoonPreview(enabled) {
       const badge = doc.createElement('span');
       badge.dataset.cmsComingSoon = '';
       badge.className = 'cms-product-coming-soon';
-      badge.textContent = 'პროდუქტი მალე დაგვემატება';
+      badge.textContent = 'მალე დაგვემატება';
       badge.setAttribute('role', 'status');
-      badge.style.cssText = 'display:inline-flex;align-items:center;width:max-content;margin:8px 0 12px;padding:8px 14px;border-radius:999px;background:#8a4d2e;color:#fff;font-size:13px;font-weight:700;line-height:1.2;';
       wrapper.append(badge);
     }
     return;
@@ -774,8 +773,7 @@ function updateEditorComingSoonPreview(enabled) {
     badge.className = 'cms-product-card__badge';
     badge.dataset.adminComingSoonBadge = '';
     badge.setAttribute('role', 'status');
-    badge.textContent = 'პროდუქტი მალე დაგვემატება';
-    badge.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(40,28,20,.2);';
+    badge.textContent = 'მალე დაგვემატება';
     card.append(badge);
   }
 }
@@ -1396,7 +1394,7 @@ function updateStaticProductComingSoon(cardHtml, enabled) {
   if (!enabled) return cardHtml;
   const openingTag = /^\s*<[a-z][\w-]*\b[^>]*>/i.exec(cardHtml);
   if (!openingTag) return cardHtml;
-  const badge = '<span data-admin-coming-soon-badge="" class="cms-product-card__badge" role="status" style="position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:140px;height:36px;max-width:calc(100% - 20px);padding:0 8px;border-radius:999px;background:#8a4d2e;color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(40,28,20,.2);">პროდუქტი მალე დაგვემატება</span>';
+  const badge = '<span data-admin-coming-soon-badge="" class="cms-product-card__badge" role="status">მალე დაგვემატება</span>';
   const insertAt = openingTag.index + openingTag[0].length;
   return cardHtml.slice(0, insertAt) + badge + cardHtml.slice(insertAt);
 }
