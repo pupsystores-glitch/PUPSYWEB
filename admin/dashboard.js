@@ -807,10 +807,13 @@ function renderDesktopNavImageControls(doc) {
     controls.insertBefore(section, document.getElementById('site-editor-media-tools'));
   }
   section.classList.add('hidden');
+  section.style.setProperty('display', 'none', 'important');
   doc.addEventListener('click', event => {
     const target = event.target instanceof doc.defaultView.Element ? event.target : event.target?.parentElement;
     const clickedNavbar = Boolean(target?.closest('header, [data-header-height], .header__desktop, .menu__item, hover-disclosure'));
     section.classList.toggle('hidden', !clickedNavbar);
+    if (clickedNavbar) section.style.removeProperty('display');
+    else section.style.setProperty('display', 'none', 'important');
   }, true);
   const list = section.querySelector('[data-nav-image-list]');
   const images = [...doc.querySelectorAll('hover-disclosure.grandparent--all-images .header__dropdown__image img')];
