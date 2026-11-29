@@ -795,6 +795,75 @@ function updateEditorComingSoonPreview(enabled) {
   }
 }
 
+function renderDesktopNavImageControls(doc) {
+  const controls = document.querySelector('.site-editor-controls');
+  if (!controls) return;
+  let section = document.getElementById('site-editor-nav-image-tools');
+  if (!section) {
+    section = document.createElement('section');
+    section.id = 'site-editor-nav-image-tools';
+    section.className = 'space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3';
+    section.innerHTML = '<div><h4 class="text-xs font-bold text-amber-200">Desktop ნავბარის ფოტოები</h4><p class="mt-1 text-[11px] text-slate-400">აირჩიეთ ფოტო და დააჭირეთ „ყველგან შეცვლას“. ცვლილება საიტის ყველა გვერდზე გავრცელდება.</p></div><div data-nav-image-list class="space-y-2"></div>';
+    controls.insertBefore(section, document.getElementById('site-editor-media-tools'));
+  }
+  const list = section.querySelector('[data-nav-image-list]');
+  const images = [...doc.querySelectorAll('hover-disclosure.grandparent--all-images .header__dropdown__image img')];
+  list.replaceChildren();
+  section.classList.toggle('hidden', !images.length);
+  images.forEach((sourceImage, slot) => {
+    const row = document.createElement('div');
+    row.className = 'grid grid-cols-[48px_minmax(0,1fr)] gap-2 rounded-lg border border-slate-800 bg-slate-950/70 p-2';
+    const preview = document.createElement('img');
+    preview.className = 'h-12 w-12 rounded object-cover';
+    preview.alt = '';
+    preview.src = sourceImage.currentSrc || sourceImage.src;
+    const content = document.createElement('div');
+    content.className = 'min-w-0 space-y-1.5';
+    const label = document.createElement('p');
+    label.className = 'truncate text-[11px] font-semibold text-slate-200';
+    label.textContent = sourceImage.closest('.header__dropdown__image')?.querySelector('h2')?.textContent.trim()
+      || sourceImage.alt || `ფოტო ${slot + 1}`;
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/*';
+    file.className = 'block w-full text-[10px] text-slate-400 file:mr-2 file:rounded file:border-0 file:bg-slate-700 file:px-2 file:py-1 file:text-[10px] file:text-white';
+    const replace = document.createElement('button');
+    replace.type = 'button';
+    replace.className = 'w-full rounded bg-amber-500/15 px-2 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25';
+    replace.textContent = 'ყველგან შეცვლა';
+    replace.addEventListener('click', async () => {
+      const selectedFile = file.files?.[0];
+      const status = document.getElementById('site-editor-status');
+      if (!selectedFile) { status.textContent = 'ჯერ აირჩიეთ ფოტო ამ მენიუსთვის.'; return; }
+      replace.disabled = true;
+      status.textContent = 'ფოტო ინიშნება საიტის ყველა გვერდისთვის…';
+      let media;
+      try {
+        media = await uploadEditorMedia(selectedFile);
+        const count = await stageDesktopProductNavImageGlobally({ desktopNavImageSlot: slot }, media.stagedUrl);
+        preview.src = media.url;
+        sourceImage.removeAttribute('srcset');
+        sourceImage.removeAttribute('data-src');
+        sourceImage.src = media.url;
+        file.value = '';
+        status.textContent = `ფოტო ${count} გვერდზე მოინიშნა. საიტზე ასასახად დააჭირეთ „ცვლილებების შენახვას“.`;
+      } catch (error) {
+        if (media?.stagedUrl && pendingEditorAssets.has(media.stagedUrl)) {
+          URL.revokeObjectURL(pendingEditorAssets.get(media.stagedUrl).previewUrl);
+          pendingEditorAssets.delete(media.stagedUrl);
+          updateEditorSaveButton();
+        }
+        status.textContent = error.message || 'ფოტოს შეცვლა ვერ მოხერხდა.';
+      } finally {
+        replace.disabled = false;
+      }
+    });
+    content.append(label, file, replace);
+    row.append(preview, content);
+    list.append(row);
+  });
+}
+
 function bindEditorFrame() {
   const frame = document.getElementById('site-editor-frame');
   try {
@@ -804,6 +873,7 @@ function bindEditorFrame() {
     if (editorLoadedPage.startsWith('product-pages/') && doc.querySelector('script[src*="cms-product-route.js"]')
       && !doc.querySelector('product-component')) return;
     if (boundEditorDocuments.has(doc)) return;
+    renderDesktopNavImageControls(doc);
     boundEditorDocuments.add(doc);
     const editorStyle = doc.createElement('style');
     editorStyle.dataset.adminEditorStyles = 'true';
