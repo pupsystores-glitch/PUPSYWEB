@@ -336,6 +336,40 @@ svg.wlh-svg-Icon path {
 }
 
 @media (min-width: 990px) and (hover: hover) {
+    .slider__button--next:before {
+        top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: 50% !important;
+        width: 8px !important;
+        height: 8px !important;
+        margin: -4px 0 0 -4px !important;
+        background: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        border-top: 2px solid #49382f !important;
+        border-right: 2px solid #49382f !important;
+        border-radius: 0 !important;
+        transform: rotate(45deg) !important;
+    }
+
+    .slider__button--prev:before {
+        top: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: 50% !important;
+        width: 8px !important;
+        height: 8px !important;
+        margin: -4px 0 0 -4px !important;
+        background: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+        border-top: 2px solid #49382f !important;
+        border-right: 2px solid #49382f !important;
+        border-radius: 0 !important;
+        transform: rotate(-135deg) !important;
+    }
+
     .flickity-prev-next-button:before {
         top: 50% !important;
         right: auto !important;
