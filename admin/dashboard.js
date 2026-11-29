@@ -834,7 +834,11 @@ function renderDesktopNavImageControls(doc) {
     button.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
-      file.click();
+      sourceImage.dispatchEvent(new doc.defaultView.MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: doc.defaultView,
+      }));
     });
     file.addEventListener('change', async () => {
       const selectedFile = file.files?.[0];
