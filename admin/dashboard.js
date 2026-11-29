@@ -698,6 +698,56 @@ function clearEditorSelection() {
   document.getElementById('site-editor-product-tools')?.classList.add('hidden');
   document.getElementById('site-editor-selection-hint').textContent = 'აირჩიეთ ფოტო, ტექსტი ან სექცია გადახედვის ფანჯარაში.';
   document.getElementById('site-editor-status').textContent = '';
+  document.getElementById('site-editor-text-color-tools')?.classList.add('hidden');
+}
+
+function editorColorToHex(value) {
+  const match = String(value).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (!match) return '#000000';
+  return `#${match.slice(1, 4).map(channel => Number(channel).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function ensureEditorTextColorControl() {
+  const tools = document.getElementById('site-editor-text-tools');
+  if (!tools || document.getElementById('site-editor-text-color-tools')) return;
+  const wrapper = document.createElement('div');
+  wrapper.id = 'site-editor-text-color-tools';
+  wrapper.className = 'hidden flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2';
+  const label = document.createElement('label');
+  label.htmlFor = 'site-editor-text-color';
+  label.className = 'text-xs font-semibold text-slate-200';
+  label.textContent = 'ტექსტის ფერი';
+  const control = document.createElement('div');
+  control.className = 'flex items-center gap-2';
+  const value = document.createElement('span');
+  value.id = 'site-editor-text-color-value';
+  value.className = 'text-[11px] font-mono text-slate-400';
+  const input = document.createElement('input');
+  input.id = 'site-editor-text-color';
+  input.type = 'color';
+  input.value = '#000000';
+  input.setAttribute('aria-label', 'ტექსტის ფერი');
+  input.className = 'h-8 w-10 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5';
+  input.addEventListener('input', () => {
+    if (!editorSelection?.canEditText || !editorSelectedNode?.isConnected) return;
+    editorSelectedNode.style.setProperty('color', input.value, 'important');
+    value.textContent = input.value.toUpperCase();
+  });
+  input.addEventListener('change', async () => {
+    const selection = editorSelection;
+    const element = editorSelectedNode;
+    if (!selection?.canEditText || !element?.isConnected) return;
+    const status = document.getElementById('site-editor-status');
+    try {
+      await stageEditorTextColor(selection, element, input.value);
+      status.textContent = 'ფერი preview-ში შეიცვალა. საიტზე გამოსაქვეყნებლად დააჭირეთ ქვედა „ცვლილებების შენახვას“.';
+    } catch (error) {
+      status.textContent = error.message || 'ტექსტის ფერის შეცვლა ვერ მოხერხდა.';
+    }
+  });
+  control.append(value, input);
+  wrapper.append(label, control);
+  tools.insertBefore(wrapper, document.getElementById('site-editor-save-text'));
 }
 
 function ensureEditorComingSoonControl() {
@@ -878,6 +928,7 @@ function bindEditorFrame() {
       && !doc.querySelector('product-component')) return;
     if (boundEditorDocuments.has(doc)) return;
     renderDesktopNavImageControls(doc);
+    ensureEditorTextColorControl();
     boundEditorDocuments.add(doc);
     const editorStyle = doc.createElement('style');
     editorStyle.dataset.adminEditorStyles = 'true';
@@ -1048,6 +1099,14 @@ function bindEditorFrame() {
       document.getElementById('site-editor-text-value').disabled = !editorSelection.canEditText;
       document.getElementById('site-editor-save-text').disabled = !editorSelection.canEditText;
       document.getElementById('site-editor-save-text').classList.toggle('opacity-40', !editorSelection.canEditText);
+      const colorTools = document.getElementById('site-editor-text-color-tools');
+      colorTools?.classList.toggle('hidden', isMedia || !editorSelection.canEditText);
+      if (!isMedia && editorSelection.canEditText) {
+        const color = editorColorToHex(doc.defaultView.getComputedStyle(element).color);
+        const colorInput = document.getElementById('site-editor-text-color');
+        colorInput.value = color;
+        document.getElementById('site-editor-text-color-value').textContent = color.toUpperCase();
+      }
       if (isProductCard || editorSelection.isProductDetail) {
         document.getElementById('site-editor-product-title').value = productTitle;
         document.getElementById('site-editor-product-price').value = productPriceText.replace(/,/g, '') || loadedProduct?.raw?.price || '';
@@ -1358,6 +1417,35 @@ function stageEditorHiddenProduct(page, slug) {
     ? page.content.replace(/<\/head>/i, `${meta}</head>`)
     : `${meta}${page.content}`;
   stageEditorHtml(editorSelection.page, page.sha, updated, `Hide product card on ${editorSelection.page}`);
+  return true;
+}
+
+async function stageEditorTextColor(selection, element, color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) throw new Error('აირჩიეთ ვალიდური ფერი.');
+  const pending = pendingEditorHtml.get(selection.page);
+  const page = pending || await editorHtmlFile(selection.page);
+  if (!stageEditorLiveTextColorEdit(page, element, color, selection.page)) {
+    throw new Error('არჩეული ტექსტის ფერის შენახვა ვერ მოხერხდა.');
+  }
+}
+
+function stageEditorLiveTextColorEdit(page, element, color, path) {
+  const selector = editorLiveSelector(element);
+  if (!selector) return false;
+  const existing = page.content.match(/<script\b[^>]*data-admin-editor-color-edits="([^"]*)"[^>]*>[\s\S]*?<\/script>/i);
+  let edits = [];
+  if (existing) {
+    try { edits = JSON.parse(decodeURIComponent(existing[1])); } catch { edits = []; }
+  }
+  const previous = edits.find(edit => edit.selector === selector);
+  if (previous) previous.color = color;
+  else edits.push({ selector, color });
+  const encoded = encodeURIComponent(JSON.stringify(edits));
+  const script = `<script data-admin-editor-color-edits="${encoded}">(function(){const edits=JSON.parse(decodeURIComponent(document.currentScript.dataset.adminEditorColorEdits));let observer;const apply=()=>{let complete=true;for(const edit of edits){const matches=document.querySelectorAll(edit.selector);if(matches.length===1)matches[0].style.setProperty('color',edit.color,'important');else complete=false}if(complete)observer.disconnect()};observer=new MutationObserver(apply);observer.observe(document.documentElement,{childList:true,subtree:true});apply();setTimeout(()=>observer.disconnect(),30000)})();</script>`;
+  const updated = existing
+    ? page.content.replace(existing[0], script)
+    : /<\/body>/i.test(page.content) ? page.content.replace(/<\/body>/i, closing => script + closing) : `${page.content}${script}`;
+  stageEditorHtml(path, page.sha, updated, `Change text color on ${path}`);
   return true;
 }
 
