@@ -803,7 +803,7 @@ function renderDesktopNavImageControls(doc) {
     section = document.createElement('section');
     section.id = 'site-editor-nav-image-tools';
     section.className = 'space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3';
-    section.innerHTML = '<div><h4 class="text-xs font-bold text-amber-200">Desktop ნავბარის ფოტოები</h4><p class="mt-1 text-[11px] text-slate-400">აირჩიეთ ფოტო და დააჭირეთ „ყველგან შეცვლას“. ცვლილება საიტის ყველა გვერდზე გავრცელდება.</p></div><div data-nav-image-list class="space-y-2"></div>';
+    section.innerHTML = '<div><h4 class="text-xs font-bold text-amber-200">Desktop ნავბარის ფოტოები</h4><p class="mt-1 text-[11px] text-slate-400">აირჩიეთ ფოტო და დააჭირეთ „ჩანაცვლებას“. Preview მაშინვე განახლდება; გამოსაქვეყნებლად გამოიყენეთ ქვედა ღილაკი.</p></div><div data-nav-image-list class="space-y-2"></div>';
     controls.insertBefore(section, document.getElementById('site-editor-media-tools'));
   }
   section.classList.add('hidden');
@@ -832,7 +832,7 @@ function renderDesktopNavImageControls(doc) {
     const replace = document.createElement('button');
     replace.type = 'button';
     replace.className = 'w-full rounded bg-amber-500/15 px-2 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25';
-    replace.textContent = 'ყველგან შეცვლა';
+    replace.textContent = 'ჩანაცვლება';
     replace.addEventListener('click', async () => {
       const selectedFile = file.files?.[0];
       const status = document.getElementById('site-editor-status');
@@ -846,9 +846,11 @@ function renderDesktopNavImageControls(doc) {
         preview.src = media.url;
         sourceImage.removeAttribute('srcset');
         sourceImage.removeAttribute('data-src');
+        sourceImage.removeAttribute('data-original');
         sourceImage.src = media.url;
+        sourceImage.loading = 'eager';
         file.value = '';
-        status.textContent = `ფოტო ${count} გვერდზე მოინიშნა. საიტზე ასასახად დააჭირეთ „ცვლილებების შენახვას“.`;
+        status.textContent = `ახალი ფოტო preview-ში მაშინვე გამოჩნდა და ${count} გვერდზე მოინიშნა. გამოსაქვეყნებლად დააჭირეთ ქვედა „ცვლილებების შენახვას“.`;
       } catch (error) {
         if (media?.stagedUrl && pendingEditorAssets.has(media.stagedUrl)) {
           URL.revokeObjectURL(pendingEditorAssets.get(media.stagedUrl).previewUrl);
