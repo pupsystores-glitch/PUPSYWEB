@@ -895,6 +895,9 @@ function bindEditorFrame() {
       const selectedSwatch = colorScope?.querySelector('tooltip-component .sibling__link--current')?.closest('tooltip-component');
       const productPrimaryColor = loadedProduct?.raw?.primaryColor || selectedSwatch?.getAttribute('data-tooltip') || productColors[0] || '';
       const isProductCard = Boolean(card && (card.classList.contains('cms-product-card') || card.classList.contains('product-item') || card.classList.contains('product-card')));
+      const desktopProductNav = mediaElement?.closest('hover-disclosure.grandparent--all-images');
+      const desktopNavImages = desktopProductNav ? [...desktopProductNav.querySelectorAll('.header__dropdown__image img')] : [];
+      const desktopNavImageSlot = desktopNavImages.indexOf(mediaElement);
       editorSelection = {
         page,
         tagName,
@@ -913,6 +916,8 @@ function bindEditorFrame() {
         productIdentityClass,
         productOccurrence: Math.max(0, Array.prototype.indexOf.call(productNodes, card)),
         isProductCard,
+        isDesktopProductNavImage: desktopNavImageSlot >= 0,
+        desktopNavImageSlot,
         isCmsProductCard: Boolean(card?.matches('.cms-product-card')),
         isProductDetail: productDetail && !sharedSlot,
         sharedSlot,
@@ -985,6 +990,15 @@ function bindEditorFrame() {
 }
 
 document.getElementById('site-editor-frame')?.addEventListener('load', bindEditorFrame);
+document.getElementById('site-editor-desktop-preview')?.addEventListener('click', event => {
+  const frame = document.getElementById('site-editor-frame');
+  const button = event.currentTarget;
+  const enabled = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(enabled));
+  frame.style.width = enabled ? '1280px' : '';
+  frame.style.maxWidth = enabled ? 'none' : '';
+  button.textContent = enabled ? 'მორგებული ზომა' : 'Desktop ზომა';
+});
 
 function escapeHtmlAttribute(value) {
   return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -1336,6 +1350,42 @@ async function editorHtmlFile(path) {
   } else throw new Error('გვერდийн HTML ფაიлыг რედაქტირება შეუძლებელია.');
   if (!content?.trim()) throw new Error('Page HTML is empty; changes were not saved to protect the site.');
   return { sha: file.sha, content };
+}
+
+function replaceDesktopProductNavImage(html, slot, url) {
+  const disclosurePattern = /<hover-disclosure\b(?=[^>]*\bgrandparent--all-images\b)[^>]*>[\s\S]*?<\/hover-disclosure>/gi;
+  let changed = false;
+  const content = html.replace(disclosurePattern, disclosure => {
+    let imageIndex = 0;
+    return disclosure.replace(/<img\b[^>]*>/gi, tag => {
+      const currentIndex = imageIndex++;
+      if (currentIndex !== slot) return tag;
+      const cleanTag = tag
+        .replace(/\s(?:src|srcset|data-src|data-original)\s*=\s*(["']).*?\1/gi, '')
+        .replace(/\s*\/?>(?=$)/, '');
+      changed = true;
+      return `${cleanTag} src="${escapeHtmlAttribute(url)}">`;
+    });
+  });
+  return changed ? content : null;
+}
+
+async function stageDesktopProductNavImageGlobally(selection, url) {
+  const tree = await githubRequest(`/repos/${GITHUB_REPO}/git/trees/${encodeURIComponent(GITHUB_BRANCH)}?recursive=1`);
+  if (tree.truncated) throw new Error('საიტის გვერდების სია სრულად ვერ ჩაიტვირთა; ცვლილება არ შენახულა.');
+  const pages = (tree.tree || []).map(entry => entry.path)
+    .filter(path => path.toLowerCase().endsWith('.html') && !path.startsWith('admin/') && !path.startsWith('oauth-worker/'));
+  let updatedCount = 0;
+  for (const pagePath of pages) {
+    const pending = pendingEditorHtml.get(pagePath);
+    const page = pending || await editorHtmlFile(pagePath);
+    const updated = replaceDesktopProductNavImage(page.content, selection.desktopNavImageSlot, url);
+    if (!updated) continue;
+    stageEditorHtml(pagePath, page.sha, updated, `Update desktop product menu image on ${pagePath}`);
+    updatedCount += 1;
+  }
+  if (!updatedCount) throw new Error('გვერდებზე desktop მენიუს შესაბამისი ფოტო ვერ მოიძებნა; ცვლილება არ შენახულა.');
+  return updatedCount;
 }
 
 async function commitEditorHtml(path, sha, content, message) {
@@ -2168,6 +2218,14 @@ async function saveEditorPageImage(replacement, remove = false) {
   if (!editorSelection) throw new Error('ჯერ აირჩიეთ ფოტო საიტის გადახედვაში.');
   const path = editorSelection.page;
   const storedUrl = replacement ? replacement.stagedUrl || replacement.url : '';
+  if (editorSelection.isDesktopProductNavImage) {
+    if (remove || editorSelection.mediaTagName !== 'img' || /^video\//i.test(replacement?.type || '')) {
+      throw new Error('ნავბარის ფოტოს წაშლა ან ვიდეოთი შეცვლა მიუწვდომელია; აირჩიეთ ახალი ფოტო.');
+    }
+    await stageDesktopProductNavImageGlobally(editorSelection, storedUrl);
+    if (editorSelection) updateEditorMediaPreview(replacement);
+    return true;
+  }
   if (editorSelection.sharedSlot) {
     if (remove || editorSelection.mediaTagName !== 'img' || /^video\//i.test(replacement?.type || '')) {
       throw new Error('ასარჩევად დააწკაპუნეთ ფოტოზე და მიუთითეთ ახალი სურათი.');
@@ -2362,9 +2420,11 @@ async function replaceEditorImage() {
     media = file ? await uploadEditorMedia(file) : { url, type: videoMatch ? `video/${videoMatch[1].toLowerCase()}` : 'image/*' };
     if (selection !== editorSelection) return;
     const shared = await saveEditorPageImage(media);
-    status.textContent = shared
-      ? 'ფოტო შეიცვალა გადახედვაში. შენახვის შემდეგ ყველა პროდუქტის გვერდზე განახლდება.'
-      : 'მედია შეიცვალა წინასწარ ხედში. საიტზე ასატვირთად დააჭირეთ ქვემოთ „ცვლილებების შენახვა“ ღილაკს.';
+    status.textContent = selection.isDesktopProductNavImage
+      ? 'ფოტო ყველა გვერდის Desktop პროდუქციის მენიუში მოინიშნა. საიტზე ასასახად დააჭირეთ „ცვლილებების შენახვას“.'
+      : shared
+        ? 'ფოტო შეიცვალა გადახედვაში. შენახვის შემდეგ ყველა პროდუქტის გვერდზე განახლდება.'
+        : 'მედია შეიცვალა წინასწარ ხედში. საიტზე ასატვირთად დააჭირეთ ქვემოთ „ცვლილებების შენახვა“ ღილაკს.';
     document.getElementById('site-editor-file').value = '';
     document.getElementById('site-editor-url').value = '';
   } catch (error) {
