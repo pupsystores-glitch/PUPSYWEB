@@ -454,20 +454,10 @@
 
                 <!-- Color selection -->
                 <fieldset>
-                    <legend class="block text-xs font-semibold text-slate-300 mb-2">ფერი <span class="font-normal text-slate-500">(შეგიძლია რამდენიმე მონიშნო)</span></legend>
-                    <div id="form-product-colors" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ყავისფერი" class="accent-indigo-500"> ყავისფერი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ტერაკოტა" class="accent-indigo-500"> ტერაკოტა</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ლურჯი" class="accent-indigo-500"> ლურჯი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="მწვანე" class="accent-indigo-500"> მწვანე</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ლავანდისფერი" class="accent-indigo-500"> ლავანდისფერი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ვარდისფერი" class="accent-indigo-500"> ვარდისფერი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ღია ყავისფერი" class="accent-indigo-500"> ღია ყავისფერი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ბორდოსფერი" class="accent-indigo-500"> ბორდოსფერი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="შავი" class="accent-indigo-500"> შავი</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ზებრა" class="accent-indigo-500"> ზებრა</label>
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all"><input type="checkbox" value="ლეოპარდი" class="accent-indigo-500"> ლეოპარდი</label>
-                    </div>
+                    <legend class="block text-xs font-semibold text-slate-300 mb-2">ფერები <span class="font-normal text-slate-500">(მონიშნე ერთი ან რამდენიმე)</span></legend>
+                    <input id="form-product-color-search" type="search" placeholder="ფერის ძიება…" class="mb-2 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder:text-slate-500">
+                    <div id="form-product-colors" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    <p class="mt-2 text-[10px] text-slate-500">თითოეულ ფერს ქვემოთ შეგიძლია მაჩვენებლის ერთი ან რამდენიმე ტონი მიუთითო.</p>
                     <div id="form-product-color-swatches" class="mt-3 space-y-3"></div>
                     <div class="mt-3 flex gap-2">
                         <input id="form-product-new-color" type="text" maxlength="40" placeholder="ახალი ფერის სახელი" class="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-200">
@@ -550,6 +540,6 @@
     </div>
 
     <!-- Application JavaScript State & Controller -->
-    <script src="dashboard.js?v=66"></script>
+    <script src="dashboard.js?v=67"></script>
 </body>
 </html>

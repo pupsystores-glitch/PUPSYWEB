@@ -237,6 +237,7 @@ async function deleteProductRoute(slug) {
 }
 
 window.addEventListener('load', () => {
+  initializeProductColorPalette();
   document.getElementById('github-login-button').addEventListener('click', loginWithGithub);
   document.getElementById('logout-button').addEventListener('click', logout);
   window.addEventListener('message', handleAuthMessage);
@@ -365,6 +366,59 @@ function productFromRaw(raw, collection, index) {
   };
 }
 
+const PRODUCT_COLOR_PALETTE = [
+  'თეთრი', 'კრემისფერი', 'ბეჟი', 'ნაცრისფერი', 'ღია ნაცრისფერი', 'მუქი ნაცრისფერი', 'შავი',
+  'ღია ყავისფერი', 'ყავისფერი', 'მუქი ყავისფერი', 'აქლემისფერი',
+  'წითელი', 'ვარდისფერი', 'ღია ვარდისფერი', 'მუქი ვარდისფერი', 'მარჯნისფერი', 'ატმისფერი', 'ნარინჯისფერი', 'ტერაკოტა', 'ყვითელი', 'მდოგვისფერი', 'ოქროსფერი', 'ბორდოსფერი',
+  'ცისფერი', 'ღია ლურჯი', 'ლურჯი', 'მუქი ლურჯი', 'ფირუზისფერი', 'ღია მწვანე', 'მწვანე', 'ზეთისხილისფერი',
+  'პიტნისფერი', 'იასამნისფერი', 'ლავანდისფერი', 'ზებრა', 'ლეოპარდი',
+];
+
+function createProductColorOption(name) {
+  const label = document.createElement('label');
+  label.dataset.colorName = name;
+  label.className = 'flex min-w-0 items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-2 text-[11px] text-slate-300 cursor-pointer transition-all hover:border-indigo-500/60';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.value = name;
+  checkbox.className = 'accent-indigo-500';
+  const swatch = document.createElement('span');
+  swatch.className = 'h-4 w-4 shrink-0 rounded-full border border-white/30';
+  swatch.style.background = productColorPaint(name, colorSwatchDefaults(name));
+  const text = document.createElement('span');
+  text.className = 'truncate';
+  text.textContent = name;
+  label.append(checkbox, swatch, text);
+  checkbox.addEventListener('change', () => {
+    label.classList.toggle('border-indigo-400/70', checkbox.checked);
+    label.classList.toggle('bg-indigo-500/10', checkbox.checked);
+  });
+  return label;
+}
+
+function filterProductColorPalette() {
+  const query = String(document.getElementById('form-product-color-search')?.value || '').trim().toLocaleLowerCase('ka-GE');
+  document.querySelectorAll('#form-product-colors label').forEach(label => {
+    label.hidden = query !== '' && !String(label.dataset.colorName || '').toLocaleLowerCase('ka-GE').includes(query);
+  });
+}
+
+function syncProductColorOptionStyles() {
+  document.querySelectorAll('#form-product-colors input[type="checkbox"]').forEach(checkbox => {
+    const label = checkbox.closest('label');
+    label?.classList.toggle('border-indigo-400/70', checkbox.checked);
+    label?.classList.toggle('bg-indigo-500/10', checkbox.checked);
+  });
+}
+
+function initializeProductColorPalette() {
+  const container = document.getElementById('form-product-colors');
+  if (!container) return;
+  container.replaceChildren(...PRODUCT_COLOR_PALETTE.map(createProductColorOption));
+  const search = document.getElementById('form-product-color-search');
+  if (search) search.oninput = filterProductColorPalette;
+}
+
 function colorSwatchDefaults(name) {
   const normalized = String(name || '').trim().toLocaleLowerCase('ka-GE');
   if (/ზებრა|zebra/.test(normalized)) return ['#f7f5f2', '#171717'];
@@ -489,11 +543,8 @@ function initializeProductColorControls(savedSwatches = {}) {
     if (!name) return;
     let checkbox = checkboxes.find(input => input.value.toLocaleLowerCase('ka-GE') === name.toLocaleLowerCase('ka-GE'));
     if (!checkbox) {
-      const label = document.createElement('label');
-      label.className = 'flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300 cursor-pointer';
-      checkbox = document.createElement('input');
-      checkbox.type = 'checkbox'; checkbox.value = name; checkbox.className = 'accent-indigo-500';
-      label.append(checkbox, document.createTextNode(` ${name}`));
+      const label = createProductColorOption(name);
+      checkbox = label.querySelector('input[type="checkbox"]');
       document.getElementById('form-product-colors').append(label);
       checkboxes.push(checkbox);
       checkbox.onchange = () => renderProductColorSwatchEditors(
@@ -502,10 +553,12 @@ function initializeProductColorControls(savedSwatches = {}) {
       );
     }
     checkbox.checked = true;
+    syncProductColorOptionStyles();
     addInput.value = '';
     renderProductColorSwatchEditors(checkboxes.filter(item => item.checked).map(item => item.value),
       { ...savedSwatches, ...readProductColorSwatches(checkboxes.filter(item => item.checked).map(item => item.value)) });
   };
+  syncProductColorOptionStyles();
   renderProductColorSwatchEditors(checkboxes.filter(input => input.checked).map(input => input.value), savedSwatches);
 }
 
@@ -1798,6 +1851,11 @@ function updateStaticProductLink(cardHtml, previous, next) {
 function editorColorHex(name) {
   const value = String(name || '').trim().toLowerCase();
   const palette = [
+    [/light\s*gray|ღია\s*ნაცრისფ/, '#c8c8c8'], [/dark\s*gray|მუქ\s*ნაცრისფ/, '#4d4d4d'],
+    [/light\s*blue|ღია\s*ლურჯ/, '#73bce4'], [/dark\s*blue|navy|მუქ\s*ლურჯ/, '#1d4e89'],
+    [/light\s*green|ღია\s*მწვან/, '#88bd74'], [/dark\s*green|მუქ\s*მწვან/, '#245b3b'],
+    [/light\s*pink|ღია\s*ვარდისფ/, '#f2b6c5'], [/dark\s*pink|მუქ\s*ვარდისფ/, '#ad526f'],
+    [/peach|ატმისფ/, '#f5b895'], [/mustard|მდოგვისფ/, '#d4a72c'], [/tan|camel|აქლემისფ/, '#c19a6b'],
     [/light\s*brown|ღია\s*ყავისფ/, '#b7a282'], [/dark\s*brown|მუქ\s*ყავისფ/, '#5b3929'],
     [/orange|ნარინჯისფ/, '#f28c28'], [/gold|ოქროსფ/, '#d4af37'],
     [/teal|turquoise|ფირუზ/, '#2a9d8f'], [/mint|პიტნისფ/, '#9bc7a5'],
@@ -3153,6 +3211,8 @@ function openAddProductModal() {
   document.getElementById('product-submit-button').textContent = 'ატვირთვა';
   document.getElementById('product-form').reset();
   initializeProductColorControls();
+  document.getElementById('form-product-color-search').value = '';
+  filterProductColorPalette();
   resetProductSaveStatus();
   stagedProductImageUploads.clear();
   document.getElementById('form-product-id').value = '';
@@ -3190,19 +3250,14 @@ function openEditProductModal(id) {
   const colorOptions = document.getElementById('form-product-colors');
   product.colors.forEach(color => {
     if ([...colorOptions.querySelectorAll('input[type="checkbox"]')].some(input => input.value === color)) return;
-    const label = document.createElement('label');
-    label.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-indigo-500/60 transition-all';
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.value = color;
-    checkbox.className = 'accent-indigo-500';
-    label.append(checkbox, document.createTextNode(` ${color}`));
-    colorOptions.append(label);
+    colorOptions.append(createProductColorOption(color));
   });
   document.querySelectorAll('#form-product-colors input[type="checkbox"]').forEach(input => {
     input.checked = product.colors.includes(input.value);
   });
   initializeProductColorControls(product.raw.colorSwatches || {});
+  document.getElementById('form-product-color-search').value = '';
+  filterProductColorPalette();
   productPhotoUrls(product.raw).slice(0, 5).forEach((url, index) => {
     document.getElementById(`form-product-link-${index + 1}`).value = url;
   });

@@ -63,6 +63,11 @@
     const candidate = String(value || "").trim();
     const name = candidate.toLowerCase();
     const palette = [
+      [/light\s*gray|ღია\s*ნაცრისფ/, "#c8c8c8"], [/dark\s*gray|მუქ\s*ნაცრისფ/, "#4d4d4d"],
+      [/light\s*blue|ღია\s*ლურჯ/, "#73bce4"], [/dark\s*blue|navy|მუქ\s*ლურჯ/, "#1d4e89"],
+      [/light\s*green|ღია\s*მწვან/, "#88bd74"], [/dark\s*green|მუქ\s*მწვან/, "#245b3b"],
+      [/light\s*pink|ღია\s*ვარდისფ/, "#f2b6c5"], [/dark\s*pink|მუქ\s*ვარდისფ/, "#ad526f"],
+      [/peach|ატმისფ/, "#f5b895"], [/mustard|მდოგვისფ/, "#d4a72c"], [/tan|camel|აქლემისფ/, "#c19a6b"],
       [/light\s*brown|ღია\s*ყავისფ/, "#b7a282"], [/dark\s*brown|მუქ\s*ყავისფ/, "#5b3929"],
       [/orange|ნარინჯისფ/, "#f28c28"], [/gold|ოქროსფ/, "#d4af37"],
       [/teal|turquoise|ფირუზ/, "#2a9d8f"], [/mint|პიტნისფ/, "#9bc7a5"],
