@@ -379,10 +379,10 @@ function productColorPaint(name, colors) {
   }
   if (/ლეოპარდ|leopard/i.test(String(name || ''))) {
     const [base = '#ffad4d', inner = '#bd6d0e', dark = '#171717'] = colors;
-    const spots = [[20, 21, 30, 24], [67, 22, 25, 19], [43, 67, 31, 22], [77, 70, 22, 18], [17, 75, 20, 16], [49, 43, 19, 15]];
+    const spots = [[12, 17, 18, 15], [41, 13, 16, 13], [72, 16, 17, 14], [91, 35, 14, 12], [24, 42, 16, 14], [55, 39, 14, 12], [78, 55, 16, 13], [10, 70, 15, 13], [39, 72, 18, 14], [61, 85, 16, 12], [90, 84, 15, 13], [48, 58, 14, 11]];
     const rosettes = spots.map(([x, y, width, height]) =>
       `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${base} 0 23%, ${dark} 30% 58%, ${inner} 64% 73%, transparent 80%)`);
-    const solidSpots = [[34, 35, 8, 7], [86, 44, 7, 9], [29, 88, 8, 6]].map(([x, y, width, height]) =>
+    const solidSpots = [[18, 22, 5, 4], [47, 28, 4, 3], [82, 45, 4, 5], [29, 57, 5, 4], [61, 59, 4, 4], [17, 80, 4, 3], [49, 86, 5, 4], [88, 78, 4, 3]].map(([x, y, width, height]) =>
       `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${dark} 0 58%, transparent 78%)`);
     return [...solidSpots, ...rosettes, base].join(', ');
   }
