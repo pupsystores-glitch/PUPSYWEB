@@ -368,7 +368,7 @@ function productFromRaw(raw, collection, index) {
 function colorSwatchDefaults(name) {
   const normalized = String(name || '').trim().toLocaleLowerCase('ka-GE');
   if (/ზებრა|zebra/.test(normalized)) return ['#f7f5f2', '#171717'];
-  if (/ლეოპარდ|leopard/.test(normalized)) return ['#ffad4d', '#bd6d0e', '#171717'];
+  if (/ლეოპარდ|leopard/.test(normalized)) return ['#f5f3ef', '#b7aba0', '#171717'];
   return [editorColorHex(name)];
 }
 
@@ -378,7 +378,7 @@ function productColorPaint(name, colors) {
     return `repeating-linear-gradient(135deg, ${white} 0 22%, ${black} 22% 38%, ${white} 38% 58%)`;
   }
   if (/ლეოპარდ|leopard/i.test(String(name || ''))) {
-    const [base = '#ffad4d', inner = '#bd6d0e', dark = '#171717'] = colors;
+    const [base = '#f5f3ef', inner = '#b7aba0', dark = '#171717'] = colors;
     const spots = [[12, 17, 18, 15], [41, 13, 16, 13], [72, 16, 17, 14], [91, 35, 14, 12], [24, 42, 16, 14], [55, 39, 14, 12], [78, 55, 16, 13], [10, 70, 15, 13], [39, 72, 18, 14], [61, 85, 16, 12], [90, 84, 15, 13], [48, 58, 14, 11]];
     const rosettes = spots.map(([x, y, width, height]) =>
       `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${base} 0 23%, ${dark} 30% 58%, ${inner} 64% 73%, transparent 80%)`);

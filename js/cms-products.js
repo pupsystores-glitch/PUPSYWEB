@@ -85,9 +85,9 @@
     const saved = product.colorSwatches?.[name];
     const values = (Array.isArray(saved) ? saved : [saved]).filter((value) => /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(String(value || "")));
     const isLeopard = /ლეოპარდ|leopard/i.test(String(name || ""));
-    const colors = values.length ? values.slice(0, 6) : (isLeopard ? ["#ffad4d", "#bd6d0e", "#171717"] : [colorValue(name)]);
+    const colors = values.length ? values.slice(0, 6) : (isLeopard ? ["#f5f3ef", "#b7aba0", "#171717"] : [colorValue(name)]);
     if (isLeopard) {
-      const [base, inner = "#bd6d0e", dark = "#171717"] = colors;
+      const [base, inner = "#b7aba0", dark = "#171717"] = colors;
       const spots = [[12, 17, 18, 15], [41, 13, 16, 13], [72, 16, 17, 14], [91, 35, 14, 12], [24, 42, 16, 14], [55, 39, 14, 12], [78, 55, 16, 13], [10, 70, 15, 13], [39, 72, 18, 14], [61, 85, 16, 12], [90, 84, 15, 13], [48, 58, 14, 11]];
       const rosettes = spots.map(([x, y, width, height]) =>
         `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${base} 0 23%, ${dark} 30% 58%, ${inner} 64% 73%, transparent 80%)`);
