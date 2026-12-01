@@ -212,8 +212,7 @@
       swatch.style.setProperty("--animation-delay", `${index * 50}ms`);
       const paint = colorSwatchPaint(product, color);
       swatch.style.setProperty("--swatch", paint);
-      swatch.style.background = paint;
-      link.style.background = paint;
+      link.style.setProperty("--swatch", paint);
       if (link) {
         link.classList.remove("sibling__link--current");
         [...link.attributes].forEach((attribute) => {
