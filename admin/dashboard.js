@@ -365,6 +365,150 @@ function productFromRaw(raw, collection, index) {
   };
 }
 
+function colorSwatchDefaults(name) {
+  const normalized = String(name || '').trim().toLocaleLowerCase('ka-GE');
+  if (/ზებრა|zebra/.test(normalized)) return ['#f7f5f2', '#171717'];
+  if (/ლეოპარდ|leopard/.test(normalized)) return ['#ffad4d', '#bd6d0e', '#171717'];
+  return [editorColorHex(name)];
+}
+
+function productColorPaint(name, colors) {
+  if (/ზებრა|zebra/i.test(String(name || ''))) {
+    const [white = '#f7f5f2', black = '#171717'] = colors;
+    return `repeating-linear-gradient(135deg, ${white} 0 22%, ${black} 22% 38%, ${white} 38% 58%)`;
+  }
+  if (/ლეოპარდ|leopard/i.test(String(name || ''))) {
+    const [base = '#ffad4d', inner = '#bd6d0e', dark = '#171717'] = colors;
+    const spots = [[20, 21, 30, 24], [67, 22, 25, 19], [43, 67, 31, 22], [77, 70, 22, 18], [17, 75, 20, 16], [49, 43, 19, 15]];
+    const rosettes = spots.map(([x, y, width, height]) =>
+      `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${base} 0 23%, ${dark} 30% 58%, ${inner} 64% 73%, transparent 80%)`);
+    const solidSpots = [[34, 35, 8, 7], [86, 44, 7, 9], [29, 88, 8, 6]].map(([x, y, width, height]) =>
+      `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${dark} 0 58%, transparent 78%)`);
+    return [...solidSpots, ...rosettes, base].join(', ');
+  }
+  if (colors.length === 1) return colors[0];
+  const step = 100 / colors.length;
+  return `conic-gradient(${colors.map((color, index) => `${color} ${index * step}% ${(index + 1) * step}%`).join(', ')})`;
+}
+
+function normalizeColorSwatches(values, fallbackName) {
+  const source = Array.isArray(values) ? values : [values];
+  const valid = source.map(value => String(value || '').trim())
+    .filter(value => /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(value));
+  return valid.length ? valid.slice(0, 6) : colorSwatchDefaults(fallbackName);
+}
+
+function renderProductColorSwatchEditors(selectedColors = [], savedSwatches = {}) {
+  const container = document.getElementById('form-product-color-swatches');
+  if (!container) return;
+  const existing = savedSwatches && typeof savedSwatches === 'object' ? savedSwatches : {};
+  const colors = [...new Set(selectedColors)];
+  container.replaceChildren();
+  colors.forEach(name => {
+    const row = document.createElement('section');
+    row.className = 'rounded-xl border border-slate-800 bg-slate-950/70 p-3';
+    row.dataset.colorName = name;
+    const heading = document.createElement('div');
+    heading.className = 'mb-2 flex items-center gap-2 text-[11px] font-semibold text-slate-300';
+    const headingText = document.createElement('span');
+    headingText.textContent = `${name} — მაჩვენებლის ფერები`;
+    const preview = document.createElement('span');
+    preview.className = 'h-5 w-5 shrink-0 rounded-full border border-white/40';
+    heading.append(headingText, preview);
+    const swatches = document.createElement('div');
+    swatches.className = 'flex flex-wrap items-center gap-2';
+    const colorsList = normalizeColorSwatches(existing[name], name);
+    const renderSwatches = () => {
+      swatches.replaceChildren();
+      colorsList.forEach((hex, index) => {
+        const input = document.createElement('input');
+        input.type = 'color';
+        input.value = hex;
+        input.title = `${name}: ${hex}`;
+        input.setAttribute('aria-label', `${name} — ფერი ${index + 1}`);
+        input.className = 'h-9 w-11 cursor-pointer rounded-lg border border-slate-700 bg-slate-900 p-1';
+        input.addEventListener('input', () => {
+          colorsList[index] = input.value;
+          preview.style.background = productColorPaint(name, colorsList);
+        });
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.title = 'ფერის წაშლა';
+        remove.className = 'h-7 w-7 rounded-full border border-slate-700 text-slate-400 hover:border-rose-500 hover:text-rose-300';
+        remove.disabled = colorsList.length <= 1;
+        remove.addEventListener('click', () => {
+          colorsList.splice(index, 1);
+          renderSwatches();
+        });
+        swatches.append(input, remove);
+      });
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.textContent = '+ ფერი';
+      add.className = 'rounded-lg border border-dashed border-slate-600 px-2.5 py-2 text-[10px] text-slate-300 hover:border-indigo-400';
+      add.disabled = colorsList.length >= 6;
+      add.addEventListener('click', () => {
+        colorsList.push('#8a8a8a');
+        renderSwatches();
+      });
+      swatches.append(add);
+    };
+    preview.style.background = productColorPaint(name, colorsList);
+    renderSwatches();
+    row.append(heading, swatches);
+    container.append(row);
+  });
+  container.dataset.swatches = JSON.stringify(Object.fromEntries(colors.map(name => [name, normalizeColorSwatches(existing[name], name)])));
+}
+
+function readProductColorSwatches(selectedColors) {
+  const container = document.getElementById('form-product-color-swatches');
+  const result = {};
+  [...(container?.children || [])].forEach(row => {
+    const name = row.dataset.colorName;
+    if (!name || !selectedColors.includes(name)) return;
+    const colors = [...row.querySelectorAll('input[type="color"]')].map(input => input.value);
+    result[name] = colors.length ? colors : colorSwatchDefaults(name);
+  });
+  return result;
+}
+
+function initializeProductColorControls(savedSwatches = {}) {
+  const checkboxes = [...document.querySelectorAll('#form-product-colors input[type="checkbox"]')];
+  checkboxes.forEach(input => {
+    input.onchange = () => renderProductColorSwatchEditors(
+      checkboxes.filter(checkbox => checkbox.checked).map(checkbox => checkbox.value),
+      { ...savedSwatches, ...readProductColorSwatches(checkboxes.filter(checkbox => checkbox.checked).map(checkbox => checkbox.value)) }
+    );
+  });
+  const addButton = document.getElementById('form-product-add-color');
+  const addInput = document.getElementById('form-product-new-color');
+  if (addButton && addInput) addButton.onclick = () => {
+    const name = addInput.value.trim();
+    if (!name) return;
+    let checkbox = checkboxes.find(input => input.value.toLocaleLowerCase('ka-GE') === name.toLocaleLowerCase('ka-GE'));
+    if (!checkbox) {
+      const label = document.createElement('label');
+      label.className = 'flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-slate-300 cursor-pointer';
+      checkbox = document.createElement('input');
+      checkbox.type = 'checkbox'; checkbox.value = name; checkbox.className = 'accent-indigo-500';
+      label.append(checkbox, document.createTextNode(` ${name}`));
+      document.getElementById('form-product-colors').append(label);
+      checkboxes.push(checkbox);
+      checkbox.onchange = () => renderProductColorSwatchEditors(
+        checkboxes.filter(item => item.checked).map(item => item.value),
+        { ...savedSwatches, ...readProductColorSwatches(checkboxes.filter(item => item.checked).map(item => item.value)) }
+      );
+    }
+    checkbox.checked = true;
+    addInput.value = '';
+    renderProductColorSwatchEditors(checkboxes.filter(item => item.checked).map(item => item.value),
+      { ...savedSwatches, ...readProductColorSwatches(checkboxes.filter(item => item.checked).map(item => item.value)) });
+  };
+  renderProductColorSwatchEditors(checkboxes.filter(input => input.checked).map(input => input.value), savedSwatches);
+}
+
 function productPhotoUrls(raw) {
   const images = [];
   (Array.isArray(raw.photos) ? raw.photos : []).forEach(photo => {
@@ -1652,15 +1796,25 @@ function updateStaticProductLink(cardHtml, previous, next) {
 }
 
 function editorColorHex(name) {
-  const value = name.toLowerCase();
+  const value = String(name || '').trim().toLowerCase();
   const palette = [
+    [/light\s*brown|ღია\s*ყავისფ/, '#b7a282'], [/dark\s*brown|მუქ\s*ყავისფ/, '#5b3929'],
+    [/orange|ნარინჯისფ/, '#f28c28'], [/gold|ოქროსფ/, '#d4af37'],
+    [/teal|turquoise|ფირუზ/, '#2a9d8f'], [/mint|პიტნისფ/, '#9bc7a5'],
+    [/cyan|sky\s*blue|ცისფ/, '#68b9d4'], [/coral|მარჯნისფ/, '#ef6f61'],
+    [/olive|ზეთისხილისფ/, '#7b8b3f'], [/silver|ვერცხლისფ/, '#b8b8b8'],
+    [/charcoal|graphite|გრაფიტისფ/, '#3b3b3b'], [/beige|cream|sand|კრემ|ბეჟ|ქვიშისფ/, '#d9c3a3'],
     [/black|შავ/, '#171717'], [/white|თეთრ/, '#f7f5f2'], [/blue|ლურჯ/, '#3284c7'],
     [/green|მწვან/, '#3e8b58'], [/red|წითელ/, '#c74c4c'], [/pink|ვარდისფ/, '#df8fa7'],
-    [/beige|cream|კრემ|ბეჟ/, '#d9c3a3'], [/brown|ყავისფ/, '#80543e'],
+    [/brown|ყავისფ/, '#80543e'],
     [/gray|grey|ნაცრისფ/, '#8a8a8a'], [/yellow|ყვითელ/, '#e5bc42'],
-    [/purple|იისფ/, '#8b68ad'], [/terracotta|ტერაკოტ/, '#b96b4d'],
+    [/purple|violet|lavender|იისფ|იასამნისფ|მეწამ|ლავანდ/, '#8b68ad'], [/terracotta|ტერაკოტ/, '#b96b4d'],
+    [/bordeaux|burgundy|ბორდო/, '#6f1937'],
   ];
-  return palette.find(([pattern]) => pattern.test(value))?.[1] || '#8a8a8a';
+  const mapped = palette.find(([pattern]) => pattern.test(value))?.[1];
+  if (mapped) return mapped;
+  if (window.CSS?.supports?.('color', value)) return value;
+  return '#8a8a8a';
 }
 
 function renderEditorProductColors(selectedColors = editorSelection?.productColors || [], primaryColor = editorPrimaryColor) {
@@ -2998,6 +3152,7 @@ function openAddProductModal() {
   document.getElementById('modal-title').textContent = 'ახალი პროდუქტის დამატება';
   document.getElementById('product-submit-button').textContent = 'ატვირთვა';
   document.getElementById('product-form').reset();
+  initializeProductColorControls();
   resetProductSaveStatus();
   stagedProductImageUploads.clear();
   document.getElementById('form-product-id').value = '';
@@ -3047,6 +3202,7 @@ function openEditProductModal(id) {
   document.querySelectorAll('#form-product-colors input[type="checkbox"]').forEach(input => {
     input.checked = product.colors.includes(input.value);
   });
+  initializeProductColorControls(product.raw.colorSwatches || {});
   productPhotoUrls(product.raw).slice(0, 5).forEach((url, index) => {
     document.getElementById(`form-product-link-${index + 1}`).value = url;
   });
@@ -3139,6 +3295,7 @@ function productToRaw(product, collection, values, isNew) {
   raw.videoUrl = values.videoUrl;
   raw.size = values.size;
   raw.colors = values.colors;
+  raw.colorSwatches = Object.fromEntries(values.colors.map(name => [name, normalizeColorSwatches(values.colorSwatches?.[name], name)]));
   raw.colorsEnabled = values.colors.length > 0;
   if (raw.colorsEnabled && !values.colors.includes(raw.primaryColor)) raw.primaryColor = values.colors[0];
   if (!raw.colorsEnabled) raw.primaryColor = '';
@@ -3247,13 +3404,15 @@ async function saveProductForm(event) {
       uploadedImages.push(await stagedProductImageUploads.get(file));
     }
     const imageLinks = [...document.querySelectorAll('[data-photo-link]')].map(input => input.value.trim()).filter(Boolean);
+    const selectedColors = [...document.querySelectorAll('#form-product-colors input[type="checkbox"]:checked')].map(input => input.value);
     const values = {
       title,
       titleEn: document.getElementById('form-product-title-en').value.trim(),
       price,
       comingSoon: document.getElementById('form-product-coming-soon').checked,
       size: document.getElementById('form-product-size').value,
-      colors: [...document.querySelectorAll('#form-product-colors input[type="checkbox"]:checked')].map(input => input.value),
+      colors: selectedColors,
+      colorSwatches: readProductColorSwatches(selectedColors),
       uploadedImages,
       imageLinks,
       videoUrl: document.getElementById('form-product-video').value.trim(),

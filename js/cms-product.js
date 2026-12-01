@@ -82,12 +82,18 @@
   function colorValue(value) {
     const name = String(value || "").toLowerCase();
     const palette = [
+      [/light\s*brown|ღია\s*ყავისფ/, "#b7a282"], [/dark\s*brown|მუქ\s*ყავისფ/, "#5b3929"],
+      [/orange|ნარინჯისფ/, "#f28c28"], [/gold|ოქროსფ/, "#d4af37"],
+      [/teal|turquoise|ფირუზ/, "#2a9d8f"], [/mint|პიტნისფ/, "#9bc7a5"],
+      [/cyan|sky\s*blue|ცისფ/, "#68b9d4"], [/coral|მარჯნისფ/, "#ef6f61"],
+      [/olive|ზეთისხილისფ/, "#7b8b3f"], [/silver|ვერცხლისფ/, "#b8b8b8"],
+      [/charcoal|graphite|გრაფიტისფ/, "#3b3b3b"], [/sand|ქვიშისფ/, "#d9c3a3"],
       [/black|შავ/, "#171717"], [/white|თეთრ/, "#f7f5f2"], [/blue|ლურჯ/, "#3284c7"],
       [/green|მწვან/, "#3e8b58"], [/red|წითელ/, "#c74c4c"], [/pink|ვარდისფ/, "#df8fa7"],
       [/beige|cream|კრემ|ბეჟ/, "#d9c3a3"], [/brown|ყავისფ/, "#80543e"],
       [/gray|grey|ნაცრისფ/, "#8a8a8a"], [/yellow|ყვითელ/, "#e5bc42"],
-      [/purple|lavender|ლავანდ|იისფ/, "#8b68ad"], [/bordeaux|burgundy|ბორდო/, "#6f1937"],
-      [/light\s*brown|ღია\s*ყავისფ/, "#b7a282"], [/terracotta|ტერაკოტ/, "#b96b4d"],
+      [/purple|violet|lavender|ლავანდ|იისფ|იასამნისფ|მეწამ/, "#8b68ad"], [/bordeaux|burgundy|ბორდო/, "#6f1937"],
+      [/terracotta|ტერაკოტ/, "#b96b4d"],
     ];
     const mapped = palette.find(([pattern]) => pattern.test(name))?.[1];
     if (mapped) return mapped;
@@ -95,6 +101,29 @@
     if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(candidate)) return candidate;
     if (window.CSS?.supports?.("color", candidate)) return candidate;
     return "#8a8a8a";
+  }
+
+  function colorSwatchPaint(product, name) {
+    const saved = product.colorSwatches?.[name];
+    const values = (Array.isArray(saved) ? saved : [saved]).filter((value) => /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(String(value || "")));
+    const isLeopard = /ლეოპარდ|leopard/i.test(String(name || ""));
+    const colors = values.length ? values.slice(0, 6) : (isLeopard ? ["#ffad4d", "#bd6d0e", "#171717"] : [colorValue(name)]);
+    if (isLeopard) {
+      const [base, inner = "#bd6d0e", dark = "#171717"] = colors;
+      const spots = [[20, 21, 30, 24], [67, 22, 25, 19], [43, 67, 31, 22], [77, 70, 22, 18], [17, 75, 20, 16], [49, 43, 19, 15]];
+      const rosettes = spots.map(([x, y, width, height]) =>
+        `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${base} 0 23%, ${dark} 30% 58%, ${inner} 64% 73%, transparent 80%)`);
+      const solidSpots = [[34, 35, 8, 7], [86, 44, 7, 9], [29, 88, 8, 6]].map(([x, y, width, height]) =>
+        `radial-gradient(ellipse ${width}% ${height}% at ${x}% ${y}%, ${dark} 0 58%, transparent 78%)`);
+      return [...solidSpots, ...rosettes, base].join(", ");
+    }
+    if (/ზებრა|zebra/i.test(String(name || ""))) {
+      const [white = "#f7f5f2", black = "#171717"] = colors;
+      return `repeating-linear-gradient(135deg, ${white} 0 22%, ${black} 22% 38%, ${white} 38% 58%)`;
+    }
+    if (colors.length === 1) return colors[0];
+    const step = 100 / colors.length;
+    return `conic-gradient(${colors.map((color, index) => `${color} ${index * step}% ${(index + 1) * step}%`).join(", ")})`;
   }
 
   function hideProductHeaderIcons() {
@@ -176,7 +205,10 @@
       swatch.title = color;
       swatch.setAttribute("aria-label", color);
       swatch.style.setProperty("--animation-delay", `${index * 50}ms`);
-      swatch.style.setProperty("--swatch", colorValue(color));
+      const paint = colorSwatchPaint(product, color);
+      swatch.style.setProperty("--swatch", paint);
+      swatch.style.background = paint;
+      link.style.background = paint;
       if (link) {
         link.classList.remove("sibling__link--current");
         [...link.attributes].forEach((attribute) => {
