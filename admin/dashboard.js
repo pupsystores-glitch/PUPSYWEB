@@ -953,18 +953,27 @@ function ensureEditorComingSoonControl() {
   if (!document.getElementById('site-editor-product-coming-soon')) {
     const label = document.createElement('label');
     label.htmlFor = 'site-editor-product-coming-soon';
-    label.className = 'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 cursor-pointer';
+    label.className = 'flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-3 py-3 text-xs text-slate-200 cursor-pointer transition-colors hover:border-amber-400/50 hover:bg-amber-500/[0.1]';
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.id = 'site-editor-product-coming-soon';
-    checkbox.className = 'accent-indigo-500';
+    checkbox.className = 'mt-0.5 h-4 w-4 shrink-0 accent-amber-400';
     checkbox.addEventListener('change', () => {
       if (editorSelection) editorSelection.comingSoon = checkbox.checked;
+      label.classList.toggle('border-amber-300/70', checkbox.checked);
+      label.classList.toggle('bg-amber-500/[0.13]', checkbox.checked);
       updateEditorComingSoonPreview(checkbox.checked);
     });
-    const text = document.createElement('span');
-    text.textContent = 'პროდუქტი მალე დაგვემატება';
-    label.append(checkbox, text);
+    const copy = document.createElement('span');
+    copy.className = 'grid gap-1';
+    const title = document.createElement('span');
+    title.className = 'font-semibold text-amber-100';
+    title.textContent = 'მალე დაგვემატება';
+    const hint = document.createElement('span');
+    hint.className = 'leading-relaxed text-slate-400';
+    hint.textContent = 'აჩვენებს ზედა ნიშნულს და „მინდა მალე დაემატოს“ ჩარჩოს. ცვლილება შეინახე ქვემოთ.';
+    copy.append(title, hint);
+    label.append(checkbox, copy);
     tools.prepend(label);
   }
   if (!document.getElementById('site-editor-full-product-edit')) {
@@ -1026,8 +1035,11 @@ function updateEditorComingSoonPreview(enabled) {
       badge.className = 'cms-product-coming-soon';
       badge.textContent = 'მალე დაგვემატება';
       badge.setAttribute('role', 'status');
-      wrapper.append(badge);
+      const votePanel = wrapper.querySelector('[data-coming-soon-voter]');
+      if (votePanel) wrapper.insertBefore(badge, votePanel);
+      else wrapper.append(badge);
     }
+    updateEditorComingSoonVotePreview(doc, wrapper, enabled);
     return;
   }
   if (!card) return;
@@ -1040,6 +1052,30 @@ function updateEditorComingSoonPreview(enabled) {
     badge.textContent = 'მალე დაგვემატება';
     card.append(badge);
   }
+}
+
+function updateEditorComingSoonVotePreview(doc, container, enabled) {
+  if (!container) return;
+  container.querySelector('[data-editor-vote-preview]')?.remove();
+  if (!enabled) {
+    container.querySelector('[data-coming-soon-voter]')?.remove();
+    return;
+  }
+  if (container.querySelector('[data-coming-soon-voter]')) return;
+
+  if (!doc.getElementById('site-editor-coming-soon-vote-preview-style')) {
+    const style = doc.createElement('style');
+    style.id = 'site-editor-coming-soon-vote-preview-style';
+    style.textContent = '.site-editor-vote-preview{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;margin:14px 0 8px;padding:15px;border:1px solid #ead9cd;border-radius:16px;background:linear-gradient(135deg,#fffdfa,#fbf4ed);box-shadow:0 8px 24px rgb(80 52 33 / 7%);font-family:inherit}.site-editor-vote-preview__intro{display:flex;align-items:center;gap:11px}.site-editor-vote-preview__icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #eedbcb;border-radius:13px;background:#f7eade;color:#8a4d2e;font-size:23px}.site-editor-vote-preview__copy{display:grid;gap:4px}.site-editor-vote-preview__copy strong{color:#302720;font-size:13px;line-height:1.35}.site-editor-vote-preview__copy span{color:#77685d;font-size:11px;line-height:1.5}.site-editor-vote-preview__actions{display:flex;align-items:center;gap:8px}.site-editor-vote-preview__button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #8a4d2e;border-radius:10px;background:#8a4d2e;color:#fff;font-family:inherit;font-size:12px;font-weight:600}.site-editor-vote-preview__count{padding:7px 10px;border:1px solid #ead9cd;border-radius:999px;background:#fff;color:#75452f;font-size:11px;font-weight:700}';
+    doc.head.append(style);
+  }
+  const preview = doc.createElement('section');
+  preview.dataset.editorVotePreview = '';
+  preview.dataset.comingSoonVoter = '';
+  preview.className = 'site-editor-vote-preview';
+  preview.setAttribute('aria-label', 'მომხმარებლის ხმის მიცემის ჩარჩოს წინასწარი ხედი');
+  preview.innerHTML = '<div class="site-editor-vote-preview__intro"><span class="site-editor-vote-preview__icon" aria-hidden="true">♡</span><span class="site-editor-vote-preview__copy"><strong>გინდა ეს პროდუქტი მალე დაგვემატოს?</strong><span>მიეცი ხმა — შენი ინტერესი დაგვეხმარება არჩევანში.</span></span></div><div class="site-editor-vote-preview__actions"><span class="site-editor-vote-preview__button"><span aria-hidden="true">♡</span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count">— ხმა</span></div>';
+  container.append(preview);
 }
 
 function renderDesktopNavImageControls(doc) {
@@ -1277,7 +1313,13 @@ function bindEditorFrame() {
       document.getElementById('site-editor-link-value').value = editorSelection.navigation?.value || '';
       document.getElementById('site-editor-product-tools').classList.toggle('hidden', !isProductCard && !editorSelection.isProductDetail);
       ensureEditorComingSoonControl();
-      document.getElementById('site-editor-product-coming-soon').checked = loadedProduct?.raw?.comingSoon === true;
+      const productCard = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
+      const detailWrapper = editorSelection.isProductDetail ? doc.querySelector('.product__title__wrapper') : null;
+      const productComingSoon = loadedProduct?.raw?.comingSoon === true
+        || Boolean(productCard?.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]'))
+        || Boolean(detailWrapper?.querySelector('[data-cms-coming-soon], [data-coming-soon-voter]'));
+      document.getElementById('site-editor-product-coming-soon').checked = productComingSoon;
+      document.getElementById('site-editor-product-coming-soon').dispatchEvent(new Event('change'));
       if (mediaTagName === 'video') preview.classList.add('hidden');
       else if (backgroundElement) {
         preview.src = backgroundUrl;
