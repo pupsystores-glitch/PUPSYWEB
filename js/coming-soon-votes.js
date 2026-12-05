@@ -118,7 +118,7 @@
   const style = document.createElement("style");
   style.textContent = `
     .csv-vote{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:10px 0 4px;font-family:inherit}
-    .csv-vote--inline{margin:9px 10px 12px}
+    .csv-vote--inline{container-type:inline-size;width:100%;max-width:360px;margin:12px 0 6px}
     .csv-vote__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8b49d;border-radius:999px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
     .csv-vote__button:hover{background:#f8eee7;border-color:#a86f4c;transform:translateY(-1px)}
     .csv-vote__button:disabled{opacity:.65;cursor:wait}

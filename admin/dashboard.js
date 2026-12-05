@@ -1388,7 +1388,8 @@ function bindEditorFrame() {
       const badgeExists = Boolean(productCard?.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]')
         || detailWrapper?.querySelector('[data-cms-coming-soon]'));
       const voteFrameExists = Boolean(productCard?.querySelector('[data-coming-soon-voter]')
-        || detailWrapper?.querySelector('[data-coming-soon-voter]'));
+        || detailWrapper?.querySelector('[data-coming-soon-voter]')
+        || productCard?.hasAttribute('data-admin-coming-soon-vote'));
       const productComingSoon = loadedProduct
         ? loadedProduct.raw.comingSoon === true
         : voteFrameExists;
@@ -1958,6 +1959,14 @@ function updateStaticProductComingSoon(cardHtml, enabled) {
   return cardHtml.slice(0, insertAt) + badge + cardHtml.slice(insertAt);
 }
 
+function updateStaticProductComingSoonVote(cardHtml, enabled) {
+  const openingTag = /^\s*<[a-z][\w-]*\b[^>]*>/i.exec(cardHtml);
+  if (!openingTag) return cardHtml;
+  let updatedTag = openingTag[0].replace(/\sdata-admin-coming-soon-vote(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i, '');
+  if (enabled) updatedTag = updatedTag.replace(/\s*\/?>$/, match => ` data-admin-coming-soon-vote=""${match}`);
+  return cardHtml.slice(0, openingTag.index) + updatedTag + cardHtml.slice(openingTag.index + openingTag[0].length);
+}
+
 function updateStaticProductLink(cardHtml, previous, next) {
   if (!previous || !next) return cardHtml;
   const encodedPrevious = escapeHtmlAttribute(previous);
@@ -2361,6 +2370,7 @@ async function saveSelectedProduct() {
       cardHtml = updateStaticProductPrice(cardHtml, price);
       cardHtml = updateStaticProductColors(cardHtml, colors, page.content, primaryColor);
       cardHtml = updateStaticProductComingSoon(cardHtml, document.getElementById('site-editor-product-coming-soon-badge').checked);
+      cardHtml = updateStaticProductComingSoonVote(cardHtml, document.getElementById('site-editor-product-coming-soon').checked);
       const updated = page.content.slice(0, range.start) + cardHtml + page.content.slice(range.end);
       stageEditorHtml(editorSelection.page, page.sha, updated, `Edit product on ${editorSelection.page}`);
       htmlStaged = true;

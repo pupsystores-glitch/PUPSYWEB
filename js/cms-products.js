@@ -14,7 +14,7 @@
     if (window.PupsyComingSoonVotes) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = new URL("js/coming-soon-votes.js?v=28", baseUrl).href;
+      script.src = new URL("js/coming-soon-votes.js?v=29", baseUrl).href;
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);
@@ -242,7 +242,8 @@
 
   async function loadCatalog() {
     const targets = document.querySelectorAll("[data-cms-products]");
-    if (!targets.length) return;
+    const staticVoteCards = [...document.querySelectorAll(".product-item[data-admin-coming-soon-vote]")];
+    if (!targets.length && !staticVoteCards.length) return;
 
     try {
       await loadVoteModule();
@@ -263,6 +264,19 @@
       const products = catalogs.flat().filter(
         (product) => product.published !== false && product.title && !hiddenProducts.has(productSlug(product))
       );
+
+      staticVoteCards.forEach((card) => {
+        if (card.querySelector("[data-coming-soon-voter]")) return;
+        const link = card.querySelector(".product-link[href], a[data-product-link], a[href]");
+        const pageSlug = link?.getAttribute("href")?.match(/product-pages\/([^/?#]+)\.html/i)?.[1] || "";
+        const title = card.querySelector(".product-item__title")?.textContent.trim() || "პროდუქტი";
+        const normalize = (value) => String(value || "").trim().toLocaleLowerCase("ka-GE").normalize("NFC");
+        const product = products.find((item) => item.slug?.toLowerCase() === pageSlug.toLowerCase())
+          || products.find((item) => normalize(item.title) === normalize(title));
+        const productId = product ? productSlug(product) : pageSlug;
+        const container = card.querySelector(".product-information, .product-item__info") || card;
+        if (productId) window.PupsyComingSoonVotes?.mount(productId, product?.title || title, container, { inline: true });
+      });
 
       targets.forEach((target) => {
         const category = target.dataset.category;
