@@ -962,6 +962,7 @@ function ensureEditorComingSoonControl() {
     checkbox.addEventListener('change', () => {
       if (editorSelection) editorSelection.comingSoonBadge = checkbox.checked;
       updateEditorComingSoonBadgePreview(checkbox.checked);
+      updateEditorComingSoonPreview(document.getElementById('site-editor-product-coming-soon')?.checked === true);
     });
     const copy = document.createElement('span');
     copy.className = 'grid gap-1';
@@ -1057,9 +1058,12 @@ function updateEditorComingSoonPreview(enabled) {
     return;
   }
   if (!card) return;
-  const previewHost = card.matches('.product-item')
-    ? (card.querySelector('.product-information, .product-item__info') || card)
-    : card;
+  const infoHosts = [...card.querySelectorAll('.product-information, .product-item__info')];
+  const previewHost = infoHosts.find(host => host.getClientRects().length
+    && doc.defaultView.getComputedStyle(host).display !== 'none'
+    && doc.defaultView.getComputedStyle(host).visibility !== 'hidden')
+    || infoHosts[0]
+    || card;
   updateEditorComingSoonVotePreview(doc, previewHost, enabled, true);
 }
 
@@ -1374,10 +1378,10 @@ function bindEditorFrame() {
           ? loadedProduct.raw.comingSoon === true
           : loadedProduct.raw.comingSoonBadge === true)
         : badgeExists;
-      document.getElementById('site-editor-product-coming-soon').checked = productComingSoon;
-      document.getElementById('site-editor-product-coming-soon').dispatchEvent(new Event('change'));
       document.getElementById('site-editor-product-coming-soon-badge').checked = productComingSoonBadge;
       document.getElementById('site-editor-product-coming-soon-badge').dispatchEvent(new Event('change'));
+      document.getElementById('site-editor-product-coming-soon').checked = productComingSoon;
+      document.getElementById('site-editor-product-coming-soon').dispatchEvent(new Event('change'));
       if (mediaTagName === 'video') preview.classList.add('hidden');
       else if (backgroundElement) {
         preview.src = backgroundUrl;
