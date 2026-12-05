@@ -1369,10 +1369,11 @@ function bindEditorFrame() {
       const detailWrapper = editorSelection.isProductDetail ? doc.querySelector('.product__title__wrapper') : null;
       const badgeExists = Boolean(productCard?.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]')
         || detailWrapper?.querySelector('[data-cms-coming-soon]'));
-      const voteFrameExists = Boolean(detailWrapper?.querySelector('[data-coming-soon-voter]'));
+      const voteFrameExists = Boolean(productCard?.querySelector('[data-coming-soon-voter]')
+        || detailWrapper?.querySelector('[data-coming-soon-voter]'));
       const productComingSoon = loadedProduct
         ? loadedProduct.raw.comingSoon === true
-        : badgeExists || voteFrameExists;
+        : voteFrameExists;
       const productComingSoonBadge = loadedProduct
         ? (loadedProduct.raw.comingSoonBadge === undefined
           ? loadedProduct.raw.comingSoon === true
