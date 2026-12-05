@@ -14,8 +14,8 @@
 
 .template-index .product-item--swatches product-siblings.product-item__siblings,
 .template-index .product-item--swatches .product-item__swatches__holder {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: block !important;
+  width: 100% !important;
   visibility: visible !important;
   opacity: 1 !important;
   height: auto !important;
@@ -25,10 +25,9 @@
 }
 
 .template-index .product-item--swatches product-siblings.product-item__siblings native-scrollbar,
-.template-index .product-item--swatches product-siblings.product-item__siblings .selector-wrapper__scrollbar,
 .template-index .product-item--swatches product-siblings.product-item__siblings .radio__fieldset--swatches {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: block !important;
+  width: 100% !important;
   visibility: visible !important;
   opacity: 1 !important;
   height: auto !important;
@@ -36,8 +35,27 @@
   overflow: visible !important;
 }
 
+.template-index .product-item--swatches product-siblings.product-item__siblings .selector-wrapper__scrollbar {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: calc(100% + 10px) !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.template-index .product-item--swatches product-siblings.product-item__siblings .selector-wrapper__scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+
 .template-index .product-item--swatches product-siblings.product-item__siblings tooltip-component.swatch__button {
   display: inline-block !important;
+  flex: 0 0 auto !important;
+  white-space: normal !important;
   visibility: visible !important;
   opacity: 1 !important;
   animation: none !important;
