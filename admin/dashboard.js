@@ -1039,7 +1039,7 @@ function updateEditorComingSoonPreview(enabled) {
       if (votePanel) wrapper.insertBefore(badge, votePanel);
       else wrapper.append(badge);
     }
-    updateEditorComingSoonVotePreview(doc, wrapper, enabled);
+    updateEditorComingSoonVotePreview(doc, wrapper, enabled, true);
     return;
   }
   if (!card) return;
@@ -1052,26 +1052,29 @@ function updateEditorComingSoonPreview(enabled) {
     badge.textContent = 'მალე დაგვემატება';
     card.append(badge);
   }
-  updateEditorComingSoonVotePreview(doc, card, enabled, true);
+  const previewHost = card.matches('.product-item')
+    ? (card.querySelector('.product-information, .product-item__info') || card)
+    : card;
+  updateEditorComingSoonVotePreview(doc, previewHost, enabled, true);
 }
 
 function updateEditorComingSoonVotePreview(doc, container, enabled, inline = false) {
   if (!container) return;
-  container.querySelectorAll('[data-coming-soon-voter]').forEach(panel => panel.remove());
+  doc.querySelectorAll('[data-editor-vote-preview]').forEach(panel => panel.remove());
   if (!enabled) return;
 
   if (!doc.getElementById('site-editor-coming-soon-vote-preview-style')) {
     const style = doc.createElement('style');
     style.id = 'site-editor-coming-soon-vote-preview-style';
     style.textContent = `
-      .site-editor-vote-preview{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:10px 0 4px;font-family:inherit}
-      .site-editor-vote-preview--inline{margin:9px 10px 12px}
-      .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8b49d;border-radius:999px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
+      .site-editor-vote-preview{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;max-width:100%;margin:12px 0 6px;font-family:inherit}
+      .site-editor-vote-preview--inline{container-type:inline-size;isolation:isolate;width:100%;max-width:360px;margin:12px 0 6px}
+      .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;width:min(100%,360px);min-width:0;min-height:44px;padding:5px 9px 5px 7px;border:1px solid #d8b49d;border-radius:999px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
       .site-editor-vote-preview__button:hover{background:#f8eee7;border-color:#a86f4c}
       .site-editor-vote-preview__heart{display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;flex:0 0 28px;border:1px solid #5f351f;border-radius:50%;background:linear-gradient(145deg,#965c3b,#673a22);color:#fffaf7;box-shadow:inset 0 1px 2px rgb(255 255 255 / 22%),0 1px 2px rgb(48 29 18 / 20%)}
       .site-editor-vote-preview__heart svg{display:block;width:16px;height:16px;fill:currentColor}
       .site-editor-vote-preview__count{position:relative;display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;min-width:28px;flex:0 0 28px;padding:0;border:1px solid #5f351f;border-radius:50%;background:linear-gradient(145deg,#965c3b,#673a22);color:#fffaf7;box-shadow:inset 0 1px 2px rgb(255 255 255 / 22%),0 1px 2px rgb(48 29 18 / 20%)}.site-editor-vote-preview__people{display:block;width:23px;height:23px;fill:currentColor}.site-editor-vote-preview__person-center{fill:currentColor}.site-editor-vote-preview__person-center-frame,.site-editor-vote-preview__person-side-frame{fill:#4b2a1a}.site-editor-vote-preview__button.is-voted .site-editor-vote-preview__person-center-frame,.site-editor-vote-preview__button.is-voted .site-editor-vote-preview__person-side-frame{fill:#fffaf7}.site-editor-vote-preview__number{position:absolute;right:-5px;bottom:-3px;display:block;box-sizing:border-box;min-width:18px;padding:0 1px;color:#fffaf7;font-size:13px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-text-stroke:1.1px #4b2a1a;paint-order:stroke fill;text-shadow:0 1px 1px rgb(48 29 18 / 55%)}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__button{box-sizing:border-box;width:min(100%,240px)}
+      .site-editor-vote-preview--inline .site-editor-vote-preview__button{width:100%;max-width:360px}
       .site-editor-vote-preview__button.is-voted .site-editor-vote-preview__heart{border-color:#fff;background:#fff;color:#8a4d2e}.site-editor-vote-preview__button.is-voted .site-editor-vote-preview__count{border-color:#ead9cd;background:#fffaf7;color:#75452f}
       @container (max-width:240px){.site-editor-vote-preview--inline{margin-left:0;margin-right:0}.site-editor-vote-preview--inline .site-editor-vote-preview__button{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;grid-template-rows:auto;align-items:center;justify-content:stretch;gap:0 3px;width:100%;min-height:38px;padding:4px;font-size:clamp(8px,6cqw,10.5px);line-height:1.2}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{grid-column:1;grid-row:1;justify-self:center}.site-editor-vote-preview--inline .site-editor-vote-preview__button>span:nth-child(2){grid-column:2;grid-row:1;min-width:0;text-align:center;white-space:nowrap}.site-editor-vote-preview--inline .site-editor-vote-preview__count{grid-column:3;grid-row:1;justify-self:center;width:28px;height:28px;min-width:28px;flex-basis:28px}.site-editor-vote-preview__number{right:-4px;bottom:-2px;min-width:18px;font-size:11px}}
       @container (max-width:165px){.site-editor-vote-preview--inline .site-editor-vote-preview__button{grid-template-columns:26px minmax(0,1fr) 26px;gap:0 2px;padding:3px 2px;font-size:clamp(8px,5.7cqw,9.5px)}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{width:23px;height:23px;flex-basis:23px}.site-editor-vote-preview--inline .site-editor-vote-preview__heart svg{width:13px;height:13px}.site-editor-vote-preview--inline .site-editor-vote-preview__count{width:23px;height:23px;min-width:23px;flex-basis:23px}.site-editor-vote-preview--inline .site-editor-vote-preview__people{width:19px;height:19px}.site-editor-vote-preview--inline .site-editor-vote-preview__number{right:-4px;bottom:-2px;min-width:18px;padding:0 1px;font-size:10px}}
