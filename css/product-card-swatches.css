@@ -8,6 +8,10 @@
   visibility: visible !important;
 }
 
+.template-index .product-item--swatches .product-item__info > .product-link {
+  height: auto !important;
+}
+
 .template-index .product-item--swatches product-siblings.product-item__siblings,
 .template-index .product-item--swatches .product-item__swatches__holder {
   display: flex !important;
