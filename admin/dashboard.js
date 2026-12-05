@@ -1058,7 +1058,9 @@ function updateEditorComingSoonPreview(enabled) {
     return;
   }
   if (!card) return;
-  const infoHosts = [...card.querySelectorAll('.product-information, .product-item__info')];
+  const productInfo = card.querySelector('.product-item__info');
+  const information = card.querySelector('.product-information');
+  const infoHosts = [productInfo, information].filter(Boolean);
   const previewHost = infoHosts.find(host => host.getClientRects().length
     && doc.defaultView.getComputedStyle(host).display !== 'none'
     && doc.defaultView.getComputedStyle(host).visibility !== 'hidden')
