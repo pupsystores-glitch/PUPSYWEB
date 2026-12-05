@@ -1,14 +1,17 @@
-/* Keep the existing Shopify color swatches visible below product cards on desktop. */
-.product-item:not(.product-item--overlay-text) .product-information,
-.product-item:not(.product-item--overlay-text) .product-item__info {
+/* Keep the existing Shopify color swatches visible on every homepage layout. */
+.template-index .product-item--swatches .product-information,
+.template-index .product-item--swatches .product-item__info {
   height: auto !important;
   max-height: none !important;
   overflow: visible !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
-.product-item:not(.product-item--overlay-text) product-siblings.product-item__siblings,
-.product-item:not(.product-item--overlay-text) .product-item__swatches__holder {
+.template-index .product-item--swatches product-siblings.product-item__siblings,
+.template-index .product-item--swatches .product-item__swatches__holder {
   display: flex !important;
+  flex-wrap: wrap !important;
   visibility: visible !important;
   opacity: 1 !important;
   height: auto !important;
@@ -17,17 +20,26 @@
   overflow: visible !important;
 }
 
-.product-item:not(.product-item--overlay-text) product-siblings.product-item__siblings native-scrollbar,
-.product-item:not(.product-item--overlay-text) product-siblings.product-item__siblings .selector-wrapper__scrollbar,
-.product-item:not(.product-item--overlay-text) product-siblings.product-item__siblings .radio__fieldset--swatches {
+.template-index .product-item--swatches product-siblings.product-item__siblings native-scrollbar,
+.template-index .product-item--swatches product-siblings.product-item__siblings .selector-wrapper__scrollbar,
+.template-index .product-item--swatches product-siblings.product-item__siblings .radio__fieldset--swatches {
   display: flex !important;
+  flex-wrap: wrap !important;
   visibility: visible !important;
   opacity: 1 !important;
+  height: auto !important;
+  max-height: none !important;
   overflow: visible !important;
 }
 
-.product-item:not(.product-item--overlay-text) product-siblings.product-item__siblings tooltip-component.swatch__button {
+.template-index .product-item--swatches product-siblings.product-item__siblings tooltip-component.swatch__button {
   display: inline-block !important;
   visibility: visible !important;
   opacity: 1 !important;
+  animation: none !important;
+}
+
+.template-index .product-item--swatches .swatch__button--circle .sibling__link {
+  display: block !important;
+  visibility: visible !important;
 }
