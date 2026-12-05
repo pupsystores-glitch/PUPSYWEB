@@ -1047,6 +1047,19 @@ function ensureEditorProductSectionDeleteControl() {
   button.classList.toggle('hidden', !editorSelection?.isProductCard);
 }
 
+function ensureEditorProductPreviewVisibility(doc) {
+  if (!doc || doc.getElementById('site-editor-product-preview-visibility-style')) return;
+  const previewStyle = doc.createElement('style');
+  previewStyle.id = 'site-editor-product-preview-visibility-style';
+  previewStyle.textContent = `
+    product-siblings,.product-item__siblings,.product__siblings,.product-item__swatches__holder{display:flex!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;min-height:32px!important;overflow:visible!important;pointer-events:auto!important}
+    .product-item__siblings .radio__fieldset--swatches,.product__siblings .radio__fieldset--swatches,.product-item__siblings native-scrollbar,.product__siblings native-scrollbar,.product-item__siblings .selector-wrapper__scrollbar,.product__siblings .selector-wrapper__scrollbar{display:flex!important;visibility:visible!important;opacity:1!important;overflow:visible!important}
+    .product-item__info,.product-information{height:auto!important;max-height:none!important;overflow:visible!important}
+    [data-editor-vote-preview]{position:relative!important;display:flex!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important;flex:0 0 auto!important;width:100%!important;max-width:360px!important;height:auto!important;max-height:none!important;overflow:visible!important;z-index:4!important}
+  `;
+  (doc.head || doc.documentElement).append(previewStyle);
+}
+
 function updateEditorComingSoonPreview(enabled) {
   const selection = editorSelection;
   const card = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
@@ -1058,13 +1071,13 @@ function updateEditorComingSoonPreview(enabled) {
     return;
   }
   if (!card) return;
-  const productInfo = card.querySelector('.product-item__info');
   const information = card.querySelector('.product-information');
-  const infoHosts = [productInfo, information].filter(Boolean);
-  const previewHost = infoHosts.find(host => host.getClientRects().length
+  const productInfo = card.querySelector('.product-item__info');
+  const previewHost = [information, productInfo].find(host => host?.getClientRects().length
     && doc.defaultView.getComputedStyle(host).display !== 'none'
     && doc.defaultView.getComputedStyle(host).visibility !== 'hidden')
-    || infoHosts[0]
+    || information
+    || productInfo
     || card;
   updateEditorComingSoonVotePreview(doc, previewHost, enabled, true);
 }
@@ -1104,6 +1117,8 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
   if (!container) return;
   doc.querySelectorAll('[data-editor-vote-preview]').forEach(panel => panel.remove());
   if (!enabled) return;
+
+  ensureEditorProductPreviewVisibility(doc);
 
   if (!doc.getElementById('site-editor-coming-soon-vote-preview-style')) {
     const style = doc.createElement('style');
@@ -1216,6 +1231,7 @@ function bindEditorFrame() {
     if (boundEditorDocuments.has(doc)) return;
     renderDesktopNavImageControls(doc);
     ensureEditorTextColorControl();
+    ensureEditorProductPreviewVisibility(doc);
     boundEditorDocuments.add(doc);
     const editorStyle = doc.createElement('style');
     editorStyle.dataset.adminEditorStyles = 'true';
