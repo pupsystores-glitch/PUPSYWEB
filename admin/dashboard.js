@@ -1070,6 +1070,7 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
       .site-editor-vote-preview__button:hover{background:#f8eee7;border-color:#a86f4c}
       .site-editor-vote-preview__heart{font-size:18px;line-height:1}
       .site-editor-vote-preview__count{min-width:20px;padding:2px 6px;border-radius:999px;background:#f0e2d8;text-align:center;font-size:11px}
+      .site-editor-vote-preview--inline .site-editor-vote-preview__button{box-sizing:border-box;width:min(100%,240px)}
     `;
     doc.head.append(style);
   }

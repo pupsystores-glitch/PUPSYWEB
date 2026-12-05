@@ -14,7 +14,7 @@
     if (window.PupsyComingSoonVotes) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = new URL("js/coming-soon-votes.js?v=9", baseUrl).href;
+      script.src = new URL("js/coming-soon-votes.js?v=10", baseUrl).href;
       script.onload = resolve;
       script.onerror = reject;
       document.head.append(script);
@@ -111,16 +111,24 @@
   }
 
   function renderCardColors(product) {
-    if (product.colorsEnabled !== true) return null;
+    const row = document.createElement("div");
+    row.className = "cms-product-card__colors";
+    if (product.colorsEnabled !== true) {
+      row.classList.add("cms-product-card__colors--empty");
+      row.setAttribute("aria-hidden", "true");
+      return row;
+    }
     const colors = [...new Set((Array.isArray(product.colors) ? product.colors : [])
       .map((color) => String(color || "").trim()).filter(Boolean))];
-    if (!colors.length) return null;
+    if (!colors.length) {
+      row.classList.add("cms-product-card__colors--empty");
+      row.setAttribute("aria-hidden", "true");
+      return row;
+    }
     const primary = String(product.primaryColor || "").trim();
     const ordered = primary && colors.includes(primary)
       ? [primary, ...colors.filter((color) => color !== primary)]
       : colors;
-    const row = document.createElement("div");
-    row.className = "cms-product-card__colors";
     row.setAttribute("role", "list");
     row.setAttribute("aria-label", ordered.join(", "));
     ordered.forEach((color, index) => {
@@ -225,8 +233,7 @@
     details.append(title, price);
     link.append(details);
     card.append(link);
-    const colorRow = renderCardColors(product);
-    if (colorRow) card.append(colorRow);
+    card.append(renderCardColors(product));
     if (product.comingSoon === true) {
       window.PupsyComingSoonVotes?.mount(productSlug(product), product.title || "პროდუქტი", card, { inline: true });
     }
