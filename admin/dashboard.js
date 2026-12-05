@@ -1071,6 +1071,7 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
       .site-editor-vote-preview__heart{font-size:18px;line-height:1}
       .site-editor-vote-preview__count{min-width:20px;padding:2px 6px;border-radius:999px;background:#f0e2d8;text-align:center;font-size:11px}
       .site-editor-vote-preview--inline .site-editor-vote-preview__button{box-sizing:border-box;width:min(100%,240px)}
+      @container (max-width:240px){.site-editor-vote-preview--inline{margin-left:6px;margin-right:6px}.site-editor-vote-preview--inline .site-editor-vote-preview__button{display:grid;grid-template-columns:18px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-content:stretch;gap:2px 5px;width:100%;min-height:44px;padding:6px 8px;font-size:10px;line-height:1.25}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{grid-column:1;grid-row:1 / span 2}.site-editor-vote-preview--inline .site-editor-vote-preview__button>span:nth-child(2){grid-column:2;grid-row:1;min-width:0;text-align:center}.site-editor-vote-preview--inline .site-editor-vote-preview__count{grid-column:2;grid-row:2;justify-self:center;min-width:16px;padding:1px 5px;font-size:10px}}
     `;
     doc.head.append(style);
   }
