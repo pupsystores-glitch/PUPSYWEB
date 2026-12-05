@@ -1149,8 +1149,24 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
   preview.dataset.comingSoonVoter = '';
   preview.className = `site-editor-vote-preview${inline ? ' site-editor-vote-preview--inline' : ''}`;
   preview.setAttribute('aria-label', 'მომხმარებლის ხმის მიცემის ჩარჩოს წინასწარი ხედი');
-  preview.innerHTML = '<button type="button" class="site-editor-vote-preview__button" aria-disabled="true"><span class="site-editor-vote-preview__heart" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count" aria-label="ხმების რაოდენობა"><svg class="site-editor-vote-preview__people" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="site-editor-vote-preview__person-side-frame" d="M7.5 66c.5-9.2 5.8-15.8 12.7-19.8 2.4-1.1 4-1.5 5.1-1.7 4.4 0 8.5 1.8 11.8 5.2-3.7 3.7-5.8 9.6-7.1 16.3H7.5zM92.5 66c-.5-9.2-5.8-15.8-12.7-19.8-2.4-1.1-4-1.5-5.1-1.7-4.4 0-8.5 1.8-11.8 5.2 3.7 3.7 5.8 9.6 7.1 16.3h32.5z"/><path d="M8.3 65.4c.5-8.3 5.5-14.6 12.3-18.3 2.4-1.1 4.2-1.5 4.9-1.7 4.1 0 7.7 1.6 10.6 4.6-3.6 3.8-5.7 9.7-6.9 15.4H8.3zM91.7 65.4c-.5-8.3-5.5-14.6-12.3-18.3-2.4-1.1-4.2-1.5-4.9-1.7-4.1 0-7.7 1.6-10.6 4.6 3.6 3.8 5.7 9.7 6.9 15.4h21.7z"/><path class="site-editor-vote-preview__person-center-frame" d="M28.5 70.8c.7-10.4 6.5-17.5 14.7-21 2.8-1.2 4.8-1.9 6.1-2.1 1.4.2 3.4.9 6.1 2.1 8.4 3.5 14.3 10.6 14.9 21v.3H28.5z"/><path class="site-editor-vote-preview__person-center" d="M29.6 70.2c.7-9.7 6-16.4 14.1-19.8 2.6-1.1 4.4-1.7 5.6-1.9 1.3.2 3.1.8 5.6 1.9 8 3.4 13.4 10.1 14.1 19.8v.2H29.6z"/><circle cx="28.1" cy="36.9" r="10.5" fill="#4b2a1a"/><circle cx="28.1" cy="36.9" r="9.5" fill="currentColor"/><circle cx="70.8" cy="36.9" r="10.5" fill="#4b2a1a"/><circle cx="70.8" cy="36.9" r="9.5" fill="currentColor"/><circle cx="49.3" cy="41.3" r="10.5" fill="#4b2a1a"/><circle cx="49.3" cy="41.3" r="9.5" fill="currentColor"/></svg><span class="site-editor-vote-preview__number">24</span></span></button><span class="csv-vote__message" role="status"></span>';
+  preview.innerHTML = '<button type="button" class="site-editor-vote-preview__button" aria-disabled="true"><span class="site-editor-vote-preview__heart" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count" aria-label="ხმების რაოდენობა"><svg class="site-editor-vote-preview__people" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="site-editor-vote-preview__person-side-frame" d="M7.5 66c.5-9.2 5.8-15.8 12.7-19.8 2.4-1.1 4-1.5 5.1-1.7 4.4 0 8.5 1.8 11.8 5.2-3.7 3.7-5.8 9.6-7.1 16.3H7.5zM92.5 66c-.5-9.2-5.8-15.8-12.7-19.8-2.4-1.1-4-1.5-5.1-1.7-4.4 0-8.5 1.8-11.8 5.2 3.7 3.7 5.8 9.6 7.1 16.3h32.5z"/><path d="M8.3 65.4c.5-8.3 5.5-14.6 12.3-18.3 2.4-1.1 4.2-1.5 4.9-1.7 4.1 0 7.7 1.6 10.6 4.6-3.6 3.8-5.7 9.7-6.9 15.4H8.3zM91.7 65.4c-.5-8.3-5.5-14.6-12.3-18.3-2.4-1.1-4.2-1.5-4.9-1.7-4.1 0-7.7 1.6-10.6 4.6 3.6 3.8 5.7 9.7 6.9 15.4h21.7z"/><path class="site-editor-vote-preview__person-center-frame" d="M28.5 70.8c.7-10.4 6.5-17.5 14.7-21 2.8-1.2 4.8-1.9 6.1-2.1 1.4.2 3.4.9 6.1 2.1 8.4 3.5 14.3 10.6 14.9 21v.3H28.5z"/><path class="site-editor-vote-preview__person-center" d="M29.6 70.2c.7-9.7 6-16.4 14.1-19.8 2.6-1.1 4.4-1.7 5.6-1.9 1.3.2 3.1.8 5.6 1.9 8 3.4 13.4 10.1 14.1 19.8v.2H29.6z"/><circle cx="28.1" cy="36.9" r="10.5" fill="#4b2a1a"/><circle cx="28.1" cy="36.9" r="9.5" fill="currentColor"/><circle cx="70.8" cy="36.9" r="10.5" fill="#4b2a1a"/><circle cx="70.8" cy="36.9" r="9.5" fill="currentColor"/><circle cx="49.3" cy="41.3" r="10.5" fill="#4b2a1a"/><circle cx="49.3" cy="41.3" r="9.5" fill="currentColor"/></svg><span class="site-editor-vote-preview__number">…</span></span></button><span class="csv-vote__message" role="status"></span>';
   container.append(preview);
+
+  const count = preview.querySelector('.site-editor-vote-preview__number');
+  const productId = String(editorSelection?.productSlug || '').trim();
+  if (!productId) {
+    count.textContent = '—';
+    return;
+  }
+  fetch(`https://pupsy-decap-oauth.pupsystores.workers.dev/api/votes?productId=${encodeURIComponent(productId)}`, { cache: 'no-store' })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (!preview.isConnected || !count.isConnected) return;
+      count.textContent = data && Number.isFinite(Number(data.count)) ? String(Number(data.count)) : '—';
+    })
+    .catch(() => {
+      if (preview.isConnected && count.isConnected) count.textContent = '—';
+    });
 }
 
 function renderDesktopNavImageControls(doc) {
@@ -1356,7 +1372,7 @@ function bindEditorFrame() {
         mediaOccurrence: mediaElement && sourceAttribute ? [...(card || doc).querySelectorAll(mediaTagName)].filter(item => item.getAttribute(sourceAttribute) === attributeValue).indexOf(mediaElement) : 0,
         href: anchor?.dataset.adminOriginalHref || anchor?.dataset.adminOriginalProductLink || anchor?.getAttribute('href') || anchor?.getAttribute('data-product-link') || '',
         productHref: card?.dataset.adminOriginalHref || card?.dataset.adminOriginalProductLink || card?.getAttribute('href') || card?.getAttribute('data-product-link') || card?.querySelector('a[data-admin-original-href], a[data-admin-original-product-link], a[data-product-link], a[href]')?.dataset.adminOriginalHref || card?.querySelector('a[data-admin-original-product-link]')?.dataset.adminOriginalProductLink || card?.querySelector('a[href]')?.getAttribute('href') || card?.querySelector('a[data-product-link]')?.getAttribute('data-product-link') || '',
-        productSlug: pageSlug,
+        productSlug: loadedProduct?.raw?.slug || pageSlug,
         productTitle,
         productId: card?.id || '',
         productTagName: card?.tagName.toLowerCase() || '',
