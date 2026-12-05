@@ -354,6 +354,7 @@ function productFromRaw(raw, collection, index) {
     title: raw.title || '',
     price: Number(raw.price || 0),
     comingSoon: raw.comingSoon === true,
+    comingSoonBadge: raw.comingSoonBadge === undefined ? raw.comingSoon === true : raw.comingSoonBadge === true,
     size: raw.size || (Array.isArray(raw.attributes) ? raw.attributes.join(', ') : 'არ აქვს'),
     colors: Array.isArray(raw.colors) ? raw.colors : [],
     sizeDetails: raw.sizeDetails || '',
@@ -950,6 +951,30 @@ function ensureEditorTextColorControl() {
 function ensureEditorComingSoonControl() {
   const tools = document.getElementById('site-editor-product-tools');
   if (!tools) return;
+  if (!document.getElementById('site-editor-product-coming-soon-badge')) {
+    const label = document.createElement('label');
+    label.htmlFor = 'site-editor-product-coming-soon-badge';
+    label.className = 'flex items-start gap-3 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-3 text-xs text-slate-200 cursor-pointer transition-colors hover:border-slate-500';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'site-editor-product-coming-soon-badge';
+    checkbox.className = 'mt-0.5 h-4 w-4 shrink-0 accent-amber-400';
+    checkbox.addEventListener('change', () => {
+      if (editorSelection) editorSelection.comingSoonBadge = checkbox.checked;
+      updateEditorComingSoonBadgePreview(checkbox.checked);
+    });
+    const copy = document.createElement('span');
+    copy.className = 'grid gap-1';
+    const title = document.createElement('span');
+    title.className = 'font-semibold text-slate-200';
+    title.textContent = 'მალე დაგვემატება ნიშნული';
+    const hint = document.createElement('span');
+    hint.className = 'leading-relaxed text-slate-400';
+    hint.textContent = 'ზედა წარწერის ჩვენება ან დამალვა.';
+    copy.append(title, hint);
+    label.append(checkbox, copy);
+    tools.prepend(label);
+  }
   if (!document.getElementById('site-editor-product-coming-soon')) {
     const label = document.createElement('label');
     label.htmlFor = 'site-editor-product-coming-soon';
@@ -968,10 +993,10 @@ function ensureEditorComingSoonControl() {
     copy.className = 'grid gap-1';
     const title = document.createElement('span');
     title.className = 'font-semibold text-amber-100';
-    title.textContent = 'მალე დაგვემატება';
+    title.textContent = 'მინდა მალე დაემატოს';
     const hint = document.createElement('span');
     hint.className = 'leading-relaxed text-slate-400';
-    hint.textContent = 'აჩვენებს ზედა ნიშნულს და „მინდა მალე დაემატოს“ ჩარჩოს. ცვლილება შეინახე ქვემოთ.';
+    hint.textContent = 'ჩარჩოს ჩვენება ან დამალვა. ცვლილება შეინახე ქვემოთ.';
     copy.append(title, hint);
     label.append(checkbox, copy);
     tools.prepend(label);
@@ -1028,6 +1053,23 @@ function updateEditorComingSoonPreview(enabled) {
   if (!selection || !doc) return;
   if (selection.isProductDetail) {
     const wrapper = doc.querySelector('.product__title__wrapper');
+    updateEditorComingSoonVotePreview(doc, wrapper, enabled, true);
+    return;
+  }
+  if (!card) return;
+  const previewHost = card.matches('.product-item')
+    ? (card.querySelector('.product-information, .product-item__info') || card)
+    : card;
+  updateEditorComingSoonVotePreview(doc, previewHost, enabled, true);
+}
+
+function updateEditorComingSoonBadgePreview(enabled) {
+  const selection = editorSelection;
+  const card = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
+  const doc = editorSelectedNode?.ownerDocument;
+  if (!selection || !doc) return;
+  if (selection.isProductDetail) {
+    const wrapper = doc.querySelector('.product__title__wrapper');
     wrapper?.querySelector('[data-cms-coming-soon]')?.remove();
     if (enabled && wrapper) {
       const badge = doc.createElement('span');
@@ -1035,27 +1077,21 @@ function updateEditorComingSoonPreview(enabled) {
       badge.className = 'cms-product-coming-soon';
       badge.textContent = 'მალე დაგვემატება';
       badge.setAttribute('role', 'status');
-      const votePanel = wrapper.querySelector('[data-coming-soon-voter]');
+      const votePanel = wrapper.querySelector('[data-coming-soon-voter], [data-editor-vote-preview]');
       if (votePanel) wrapper.insertBefore(badge, votePanel);
       else wrapper.append(badge);
     }
-    updateEditorComingSoonVotePreview(doc, wrapper, enabled, true);
     return;
   }
   if (!card) return;
   card.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]')?.remove();
-  if (enabled) {
-    const badge = doc.createElement('span');
-    badge.className = 'cms-product-card__badge';
-    badge.dataset.adminComingSoonBadge = '';
-    badge.setAttribute('role', 'status');
-    badge.textContent = 'მალე დაგვემატება';
-    card.append(badge);
-  }
-  const previewHost = card.matches('.product-item')
-    ? (card.querySelector('.product-information, .product-item__info') || card)
-    : card;
-  updateEditorComingSoonVotePreview(doc, previewHost, enabled, true);
+  if (!enabled) return;
+  const badge = doc.createElement('span');
+  badge.className = 'cms-product-card__badge';
+  badge.dataset.adminComingSoonBadge = '';
+  badge.setAttribute('role', 'status');
+  badge.textContent = 'მალე დაგვემატება';
+  card.append(badge);
 }
 
 function updateEditorComingSoonVotePreview(doc, container, enabled, inline = false) {
@@ -1327,11 +1363,21 @@ function bindEditorFrame() {
       ensureEditorComingSoonControl();
       const productCard = editorSelectedNode?.closest('.cms-product-card, .product-item, .product-card');
       const detailWrapper = editorSelection.isProductDetail ? doc.querySelector('.product__title__wrapper') : null;
-      const productComingSoon = loadedProduct?.raw?.comingSoon === true
-        || Boolean(productCard?.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]'))
-        || Boolean(detailWrapper?.querySelector('[data-cms-coming-soon], [data-coming-soon-voter]'));
+      const badgeExists = Boolean(productCard?.querySelector('.cms-product-card__badge, [data-admin-coming-soon-badge]')
+        || detailWrapper?.querySelector('[data-cms-coming-soon]'));
+      const voteFrameExists = Boolean(detailWrapper?.querySelector('[data-coming-soon-voter]'));
+      const productComingSoon = loadedProduct
+        ? loadedProduct.raw.comingSoon === true
+        : badgeExists || voteFrameExists;
+      const productComingSoonBadge = loadedProduct
+        ? (loadedProduct.raw.comingSoonBadge === undefined
+          ? loadedProduct.raw.comingSoon === true
+          : loadedProduct.raw.comingSoonBadge === true)
+        : badgeExists;
       document.getElementById('site-editor-product-coming-soon').checked = productComingSoon;
       document.getElementById('site-editor-product-coming-soon').dispatchEvent(new Event('change'));
+      document.getElementById('site-editor-product-coming-soon-badge').checked = productComingSoonBadge;
+      document.getElementById('site-editor-product-coming-soon-badge').dispatchEvent(new Event('change'));
       if (mediaTagName === 'video') preview.classList.add('hidden');
       else if (backgroundElement) {
         preview.src = backgroundUrl;
@@ -2291,7 +2337,7 @@ async function saveSelectedProduct() {
       let cardHtml = updateStaticProductTitle(linkedCard, title);
       cardHtml = updateStaticProductPrice(cardHtml, price);
       cardHtml = updateStaticProductColors(cardHtml, colors, page.content, primaryColor);
-      cardHtml = updateStaticProductComingSoon(cardHtml, document.getElementById('site-editor-product-coming-soon').checked);
+      cardHtml = updateStaticProductComingSoon(cardHtml, document.getElementById('site-editor-product-coming-soon-badge').checked);
       const updated = page.content.slice(0, range.start) + cardHtml + page.content.slice(range.end);
       stageEditorHtml(editorSelection.page, page.sha, updated, `Edit product on ${editorSelection.page}`);
       htmlStaged = true;
@@ -2313,6 +2359,7 @@ async function saveSelectedProduct() {
       product.raw.primaryColor = primaryColor;
       product.raw.colorsEnabled = colors.length > 0;
       product.raw.comingSoon = document.getElementById('site-editor-product-coming-soon').checked;
+      product.raw.comingSoonBadge = document.getElementById('site-editor-product-coming-soon-badge').checked;
       if (linkChanged) {
         if (linkField) product.raw.productLink = linkField;
         else delete product.raw.productLink;
@@ -2331,7 +2378,9 @@ async function saveSelectedProduct() {
   editorSelection.productPrimaryColor = primaryColor;
   editorSelection.productColors = colors;
   editorSelection.comingSoon = document.getElementById('site-editor-product-coming-soon').checked;
+  editorSelection.comingSoonBadge = document.getElementById('site-editor-product-coming-soon-badge').checked;
   updateEditorComingSoonPreview(editorSelection.comingSoon);
+  updateEditorComingSoonBadgePreview(editorSelection.comingSoonBadge);
   if (editorSelection.isProductDetail) updateEditorProductDetailPreview(colors, primaryColor);
   else updateEditorProductPreview(title, price, colors, primaryColor);
   if (linkChanged) {
@@ -3272,6 +3321,7 @@ function openAddProductModal() {
   document.getElementById('form-product-id').value = '';
   document.getElementById('product-delete-button').classList.add('hidden');
   document.getElementById('form-product-coming-soon').checked = false;
+  document.getElementById('form-product-coming-soon-badge').checked = false;
   document.getElementById('form-product-collection').value = activeCollectionId;
   detailFieldsCollectionId = null;
   updateCategoryDetailFields();
@@ -3295,6 +3345,7 @@ function openEditProductModal(id) {
   document.getElementById('form-product-collection').value = product.collectionId;
   document.getElementById('form-product-price').value = product.price;
   document.getElementById('form-product-coming-soon').checked = product.comingSoon === true;
+  document.getElementById('form-product-coming-soon-badge').checked = product.comingSoonBadge === true;
   document.getElementById('form-product-video').value = product.raw.videoUrl || '';
   const sizeSelect = document.getElementById('form-product-size');
   if (product.size && ![...sizeSelect.options].some(option => option.value === product.size)) {
@@ -3396,6 +3447,7 @@ function productToRaw(product, collection, values, isNew) {
   if (values.titleEn) raw.titleEn = values.titleEn;
   else delete raw.titleEn;
   raw.comingSoon = values.comingSoon === true;
+  raw.comingSoonBadge = values.comingSoonBadge === true;
   if (isNew || !raw.slug) {
     raw.slug = uniqueProductSlug(values.title, product?.id);
   }
@@ -3519,6 +3571,7 @@ async function saveProductForm(event) {
       titleEn: document.getElementById('form-product-title-en').value.trim(),
       price,
       comingSoon: document.getElementById('form-product-coming-soon').checked,
+      comingSoonBadge: document.getElementById('form-product-coming-soon-badge').checked,
       size: document.getElementById('form-product-size').value,
       colors: selectedColors,
       colorSwatches: readProductColorSwatches(selectedColors),

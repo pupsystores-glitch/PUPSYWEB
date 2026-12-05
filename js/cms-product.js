@@ -639,13 +639,15 @@
 
     const titleWrapper = document.querySelector(".product__title__wrapper");
     titleWrapper?.querySelector("[data-cms-coming-soon]")?.remove();
-    if (product.comingSoon === true && titleWrapper) {
+    if ((product.comingSoonBadge === true || (product.comingSoonBadge === undefined && product.comingSoon === true)) && titleWrapper) {
       const badge = document.createElement("span");
       badge.dataset.cmsComingSoon = "";
       badge.className = "cms-product-coming-soon";
       badge.textContent = "მალე დაგვემატება";
       badge.setAttribute("role", "status");
       titleWrapper.append(badge);
+    }
+    if (product.comingSoon === true && titleWrapper) {
       window.PupsyComingSoonVotes?.mount(productSlug(product), product.title || "პროდუქტი", titleWrapper);
     }
 

@@ -195,7 +195,7 @@
       link.append(image);
     }
 
-    if (product.comingSoon === true) {
+    if (product.comingSoonBadge === true || (product.comingSoonBadge === undefined && product.comingSoon === true)) {
       const badge = document.createElement("span");
       badge.className = "cms-product-card__badge";
       const badgeText = document.createElement("span");
