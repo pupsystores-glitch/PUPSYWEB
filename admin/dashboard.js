@@ -1068,12 +1068,13 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
       .site-editor-vote-preview--inline{margin:9px 10px 12px}
       .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8b49d;border-radius:10px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
       .site-editor-vote-preview__button:hover{background:#f8eee7;border-color:#a86f4c}
-      .site-editor-vote-preview__heart{display:grid;place-items:center;box-sizing:border-box;width:26px;height:26px;flex:0 0 26px;border:1px solid #d8b49d;border-radius:50%;background:#f0e2d8;color:#75452f;font-size:16px;line-height:1}
+      .site-editor-vote-preview__heart{display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;flex:0 0 28px;border:1px solid #5f351f;border-radius:50%;background:linear-gradient(145deg,#965c3b,#673a22);color:#fffaf7;box-shadow:inset 0 1px 2px rgb(255 255 255 / 22%),0 1px 2px rgb(48 29 18 / 20%)}
+      .site-editor-vote-preview__heart svg{display:block;width:15px;height:15px;fill:currentColor}
       .site-editor-vote-preview__count{min-width:20px;padding:2px 6px;border-radius:999px;background:#f0e2d8;text-align:center;font-size:11px}
       .site-editor-vote-preview--inline .site-editor-vote-preview__button{box-sizing:border-box;width:min(100%,240px)}
       .site-editor-vote-preview__button.is-voted .site-editor-vote-preview__heart{border-color:#fff;background:#fff;color:#8a4d2e}
       @container (max-width:240px){.site-editor-vote-preview--inline{margin-left:0;margin-right:0}.site-editor-vote-preview--inline .site-editor-vote-preview__button{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;grid-template-rows:auto;align-items:center;justify-content:stretch;gap:0 3px;width:100%;min-height:38px;padding:4px;font-size:clamp(8px,6cqw,10.5px);line-height:1.2}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{grid-column:1;grid-row:1;justify-self:center}.site-editor-vote-preview--inline .site-editor-vote-preview__button>span:nth-child(2){grid-column:2;grid-row:1;min-width:0;text-align:center;white-space:nowrap}.site-editor-vote-preview--inline .site-editor-vote-preview__count{grid-column:3;grid-row:1;box-sizing:border-box;min-width:30px;padding:2px 3px;font-size:clamp(8px,5cqw,9px);white-space:nowrap}}
-      @container (max-width:165px){.site-editor-vote-preview--inline .site-editor-vote-preview__button{grid-template-columns:26px minmax(0,1fr) 28px;gap:0 2px;padding:3px 2px;font-size:clamp(8px,5.7cqw,9.5px)}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{width:23px;height:23px;flex-basis:23px}.site-editor-vote-preview--inline .site-editor-vote-preview__count{min-width:28px;padding:1px 2px;font-size:clamp(7px,4.8cqw,8px)}}
+      @container (max-width:165px){.site-editor-vote-preview--inline .site-editor-vote-preview__button{grid-template-columns:26px minmax(0,1fr) 28px;gap:0 2px;padding:3px 2px;font-size:clamp(8px,5.7cqw,9.5px)}.site-editor-vote-preview--inline .site-editor-vote-preview__heart{width:23px;height:23px;flex-basis:23px}.site-editor-vote-preview--inline .site-editor-vote-preview__heart svg{width:13px;height:13px}.site-editor-vote-preview--inline .site-editor-vote-preview__count{min-width:28px;padding:1px 2px;font-size:clamp(7px,4.8cqw,8px)}}
     `;
     doc.head.append(style);
   }
@@ -1082,7 +1083,7 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
   preview.dataset.comingSoonVoter = '';
   preview.className = `site-editor-vote-preview${inline ? ' site-editor-vote-preview--inline' : ''}`;
   preview.setAttribute('aria-label', 'მომხმარებლის ხმის მიცემის ჩარჩოს წინასწარი ხედი');
-  preview.innerHTML = '<button type="button" class="site-editor-vote-preview__button" aria-disabled="true"><span class="site-editor-vote-preview__heart" aria-hidden="true">♡</span><span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count" aria-label="ხმების რაოდენობა">…</span></button><span class="csv-vote__message" role="status"></span>';
+  preview.innerHTML = '<button type="button" class="site-editor-vote-preview__button" aria-disabled="true"><span class="site-editor-vote-preview__heart" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count" aria-label="ხმების რაოდენობა">…</span></button><span class="csv-vote__message" role="status"></span>';
   container.append(preview);
 }
 
