@@ -1064,26 +1064,12 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
     const style = doc.createElement('style');
     style.id = 'site-editor-coming-soon-vote-preview-style';
     style.textContent = `
-      .site-editor-vote-preview{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:100%;min-width:0;margin:14px 0 8px;padding:15px;border:1px solid #ead9cd;border-radius:16px;background:linear-gradient(135deg,#fffdfa,#fbf4ed);box-shadow:0 8px 24px rgb(80 52 33 / 7%);font-family:inherit}
-      .site-editor-vote-preview__intro{display:flex;align-items:center;gap:11px;min-width:0}
-      .site-editor-vote-preview__icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #eedbcb;border-radius:13px;background:#f7eade;color:#8a4d2e;font-size:23px}
-      .site-editor-vote-preview__copy{display:grid;gap:4px;min-width:0}
-      .site-editor-vote-preview__copy strong{color:#302720;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-      .site-editor-vote-preview__copy span{color:#77685d;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-      .site-editor-vote-preview__actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-      .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;min-height:38px;min-width:0;padding:8px 12px;border:1px solid #8a4d2e;border-radius:10px;background:#8a4d2e;color:#fff;font-family:inherit;font-size:12px;font-weight:600;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
-      .site-editor-vote-preview__count{padding:7px 10px;border:1px solid #ead9cd;border-radius:999px;background:#fff;color:#75452f;font-size:11px;font-weight:700;white-space:nowrap}
-      .site-editor-vote-preview--inline{width:auto;gap:9px;margin:9px 10px 12px;padding:11px;border-radius:12px;box-shadow:none}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__intro{gap:8px}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__icon{width:30px;height:30px;flex-basis:30px;border-radius:10px;font-size:19px}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__copy strong{font-size:11px}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__copy span{font-size:10px}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__actions{align-items:stretch}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__button{flex:1 1 100%;font-size:10px}
-      .site-editor-vote-preview--inline .site-editor-vote-preview__count{align-self:flex-start;padding:5px 8px;font-size:10px}
-      @media(min-width:421px) and (max-width:900px){.site-editor-vote-preview:not(.site-editor-vote-preview--inline){gap:11px;padding:14px;border-radius:15px}.site-editor-vote-preview:not(.site-editor-vote-preview--inline) .site-editor-vote-preview__copy strong{font-size:12px}.site-editor-vote-preview:not(.site-editor-vote-preview--inline) .site-editor-vote-preview__copy span{font-size:11px}.site-editor-vote-preview:not(.site-editor-vote-preview--inline) .site-editor-vote-preview__button{flex:1 1 180px}}
-      @media(min-width:901px){.site-editor-vote-preview:not(.site-editor-vote-preview--inline){max-width:540px;padding:18px;gap:14px}}
-      @media(max-width:420px){.site-editor-vote-preview{gap:10px;margin:12px 0 7px;padding:13px;border-radius:14px}.site-editor-vote-preview__intro{align-items:flex-start;gap:9px}.site-editor-vote-preview__icon{width:34px;height:34px;flex-basis:34px;border-radius:11px;font-size:20px}.site-editor-vote-preview__copy strong{font-size:12px}.site-editor-vote-preview__copy span{font-size:10px}.site-editor-vote-preview__actions{align-items:stretch}.site-editor-vote-preview__button{flex:1 1 170px;padding:9px 10px;font-size:11px}.site-editor-vote-preview__count{align-self:center}.site-editor-vote-preview--inline{gap:8px;margin:8px 7px 10px;padding:9px;border-radius:11px}.site-editor-vote-preview--inline .site-editor-vote-preview__intro{align-items:flex-start}.site-editor-vote-preview--inline .site-editor-vote-preview__button{flex-basis:100%;font-size:10px}}
+      .site-editor-vote-preview{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:10px 0 4px;font-family:inherit}
+      .site-editor-vote-preview--inline{margin:9px 10px 12px}
+      .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8b49d;border-radius:10px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
+      .site-editor-vote-preview__button:hover{background:#f8eee7;border-color:#a86f4c}
+      .site-editor-vote-preview__heart{font-size:18px;line-height:1}
+      .site-editor-vote-preview__count{min-width:20px;padding:2px 6px;border-radius:999px;background:#f0e2d8;text-align:center;font-size:11px}
     `;
     doc.head.append(style);
   }
@@ -1092,7 +1078,7 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
   preview.dataset.comingSoonVoter = '';
   preview.className = `site-editor-vote-preview${inline ? ' site-editor-vote-preview--inline' : ''}`;
   preview.setAttribute('aria-label', 'მომხმარებლის ხმის მიცემის ჩარჩოს წინასწარი ხედი');
-  preview.innerHTML = '<div class="site-editor-vote-preview__intro"><span class="site-editor-vote-preview__icon" aria-hidden="true">♡</span><span class="site-editor-vote-preview__copy"><strong>გინდა ეს პროდუქტი მალე დაგვემატოს?</strong><span>მიეცი ხმა — შენი ინტერესი დაგვეხმარება არჩევანში.</span></span></div><div class="site-editor-vote-preview__actions"><span class="site-editor-vote-preview__button"><span aria-hidden="true">♡</span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count">— ხმა</span></div>';
+  preview.innerHTML = '<button type="button" class="site-editor-vote-preview__button" aria-disabled="true"><span class="site-editor-vote-preview__heart" aria-hidden="true">♡</span><span>მინდა მალე დაემატოს</span><span class="site-editor-vote-preview__count" aria-label="ხმების რაოდენობა">…</span></button><span class="csv-vote__message" role="status"></span>';
   container.append(preview);
 }
 
