@@ -242,8 +242,8 @@
 
   async function loadCatalog() {
     const targets = document.querySelectorAll("[data-cms-products]");
-    const staticVoteCards = [...document.querySelectorAll(".product-item[data-admin-coming-soon-vote]")];
-    if (!targets.length && !staticVoteCards.length) return;
+    const staticProductCards = [...document.querySelectorAll(".product-item")];
+    if (!targets.length && !staticProductCards.length) return;
 
     try {
       await loadVoteModule();
@@ -265,14 +265,16 @@
         (product) => product.published !== false && product.title && !hiddenProducts.has(productSlug(product))
       );
 
-      staticVoteCards.forEach((card) => {
+      staticProductCards.forEach((card) => {
         if (card.querySelector("[data-coming-soon-voter]")) return;
         const link = card.querySelector(".product-link[href], a[data-product-link], a[href]");
-        const pageSlug = link?.getAttribute("href")?.match(/product-pages\/([^/?#]+)\.html/i)?.[1] || "";
+        const href = link?.getAttribute("href") || link?.getAttribute("data-product-link") || "";
+        const pageSlug = href.match(/(?:product-pages|products)\/([^/?#]+?)(?:\.html)?(?:[?#]|$)/i)?.[1] || "";
         const title = card.querySelector(".product-item__title")?.textContent.trim() || "პროდუქტი";
         const normalize = (value) => String(value || "").trim().toLocaleLowerCase("ka-GE").normalize("NFC");
         const product = products.find((item) => item.slug?.toLowerCase() === pageSlug.toLowerCase())
           || products.find((item) => normalize(item.title) === normalize(title));
+        if (!card.hasAttribute("data-admin-coming-soon-vote") && product?.comingSoon !== true) return;
         const productId = product ? productSlug(product) : pageSlug;
         const container = card.querySelector(".product-information, .product-item__info") || card;
         if (productId) window.PupsyComingSoonVotes?.mount(productId, product?.title || title, container, { inline: true });
