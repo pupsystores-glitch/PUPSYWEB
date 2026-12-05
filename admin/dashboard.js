@@ -1056,12 +1056,8 @@ function updateEditorComingSoonPreview(enabled) {
 
 function updateEditorComingSoonVotePreview(doc, container, enabled) {
   if (!container) return;
-  container.querySelector('[data-editor-vote-preview]')?.remove();
-  if (!enabled) {
-    container.querySelector('[data-coming-soon-voter]')?.remove();
-    return;
-  }
-  if (container.querySelector('[data-coming-soon-voter]')) return;
+  container.querySelectorAll('[data-coming-soon-voter]').forEach(panel => panel.remove());
+  if (!enabled) return;
 
   if (!doc.getElementById('site-editor-coming-soon-vote-preview-style')) {
     const style = doc.createElement('style');
