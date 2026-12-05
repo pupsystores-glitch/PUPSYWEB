@@ -106,18 +106,22 @@
             -webkit-overflow-scrolling: touch;
             touch-action: pan-y;
         }
+        .site-editor-layout,
+        .site-editor-preview,
+        .site-editor-controls { min-width: 0; }
+        .site-editor-preview iframe { width: 100%; max-width: 100%; }
         body.modal-open {
             overflow: hidden;
             overscroll-behavior: none;
         }
         @media (min-width: 1024px) {
             .admin-main:has(#editor-view:not(.hidden)) { width: 100%; max-width: none; padding-inline: clamp(16px, 2vw, 32px); }
-            .site-editor-layout { grid-template-columns: minmax(0, 1fr) 360px; }
+            .site-editor-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 360px); }
             .site-editor-preview iframe { height: calc(100vh - 235px); min-height: 620px; }
             .site-editor-controls { max-height: calc(100vh - 235px); overflow-y: auto; position: sticky; top: 160px; }
         }
         @media (min-width: 1440px) {
-            .site-editor-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+            .site-editor-layout { grid-template-columns: minmax(0, 1fr) minmax(360px, 400px); }
         }
     </style>
 </head>
@@ -547,6 +551,6 @@
     </div>
 
     <!-- Application JavaScript State & Controller -->
-    <script src="dashboard.js?v=97"></script>
+    <script src="dashboard.js?v=98"></script>
 </body>
 </html>

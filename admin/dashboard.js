@@ -1115,7 +1115,8 @@ function updateEditorComingSoonBadgePreview(enabled) {
 
 function updateEditorComingSoonVotePreview(doc, container, enabled, inline = false) {
   if (!container) return;
-  doc.querySelectorAll('[data-editor-vote-preview]').forEach(panel => panel.remove());
+  const previewScope = container.closest('.cms-product-card, .product-item, .product-card, .product__container, .product__information') || container;
+  previewScope.querySelectorAll('[data-editor-vote-preview]').forEach(panel => panel.remove());
   if (!enabled) return;
 
   ensureEditorProductPreviewVisibility(doc);
@@ -1319,7 +1320,11 @@ function bindEditorFrame() {
       const productTitle = card?.querySelector('.cms-product-card__title')?.textContent.trim()
         || card?.querySelector('.product-item__title')?.textContent.trim()
         || doc.querySelector('.product__title')?.textContent.trim() || '';
-      const loadedProduct = products.find(item => item.raw?.slug === pageSlug || productSlugFromTitle(item.title) === pageSlug || (productTitle && item.title === productTitle));
+      const loadedProductBase = products.find(item => item.raw?.slug === pageSlug || productSlugFromTitle(item.title) === pageSlug || (productTitle && item.title === productTitle));
+      const loadedCollection = loadedProductBase && collections.find(item => item.id === loadedProductBase.collectionId);
+      const loadedDraft = loadedCollection && pendingEditorJson.get(`products/categories/${loadedCollection.file}`);
+      const pendingProduct = loadedDraft?.data.products.find(item => item.slug === loadedProductBase.raw?.slug);
+      const loadedProduct = pendingProduct ? { ...loadedProductBase, raw: pendingProduct } : loadedProductBase;
       const fieldValue = productField && loadedProduct ? loadedProduct.raw[productField] : undefined;
       const productPriceText = (card?.querySelector('.cms-product-card__price, .product-item__price')
         || doc.querySelector('[data-product-price]'))?.textContent.match(/[\d,]+(?:\.\d+)?/g)?.at(-1) || '';
@@ -1453,13 +1458,23 @@ function bindEditorFrame() {
 }
 
 document.getElementById('site-editor-frame')?.addEventListener('load', bindEditorFrame);
+function resizeEditorDesktopPreview() {
+  const frame = document.getElementById('site-editor-frame');
+  const button = document.getElementById('site-editor-desktop-preview');
+  const preview = frame?.closest('.site-editor-preview');
+  if (!frame || !button || !preview || button.getAttribute('aria-pressed') !== 'true') return;
+  frame.style.width = `${Math.min(1280, preview.clientWidth)}px`;
+}
+
+window.addEventListener('resize', resizeEditorDesktopPreview);
 document.getElementById('site-editor-desktop-preview')?.addEventListener('click', event => {
   const frame = document.getElementById('site-editor-frame');
   const button = event.currentTarget;
   const enabled = button.getAttribute('aria-pressed') !== 'true';
   button.setAttribute('aria-pressed', String(enabled));
-  frame.style.width = enabled ? '1280px' : '';
-  frame.style.maxWidth = enabled ? 'none' : '';
+  frame.style.maxWidth = enabled ? '100%' : '';
+  if (enabled) resizeEditorDesktopPreview();
+  else frame.style.width = '';
   button.textContent = enabled ? 'მორგებული ზომა' : 'Desktop ზომა';
 });
 
@@ -2398,6 +2413,11 @@ async function saveSelectedProduct() {
         else delete product.raw.productLink;
       }
       stageEditorJson(product.path, product.file);
+      const stagedProduct = products.find(item => item.raw?.slug === product.raw.slug);
+      if (stagedProduct) {
+        stagedProduct.raw.comingSoon = product.raw.comingSoon;
+        stagedProduct.raw.comingSoonBadge = product.raw.comingSoonBadge;
+      }
       jsonStaged = true;
     } catch (error) { productDataError = error; }
   }
@@ -2412,10 +2432,10 @@ async function saveSelectedProduct() {
   editorSelection.productColors = colors;
   editorSelection.comingSoon = document.getElementById('site-editor-product-coming-soon').checked;
   editorSelection.comingSoonBadge = document.getElementById('site-editor-product-coming-soon-badge').checked;
-  updateEditorComingSoonPreview(editorSelection.comingSoon);
-  updateEditorComingSoonBadgePreview(editorSelection.comingSoonBadge);
   if (editorSelection.isProductDetail) updateEditorProductDetailPreview(colors, primaryColor);
   else updateEditorProductPreview(title, price, colors, primaryColor);
+  updateEditorComingSoonPreview(editorSelection.comingSoon);
+  updateEditorComingSoonBadgePreview(editorSelection.comingSoonBadge);
   if (linkChanged) {
     const destination = linkField || new URL(`product-pages/${encodeURIComponent(product.slug)}.html`, base).href;
     const selector = editorSelection.isCmsProductCard ? '.cms-product-card__link' : 'a[href], a[data-product-link]';
