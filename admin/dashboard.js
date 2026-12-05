@@ -1069,7 +1069,7 @@ function updateEditorComingSoonVotePreview(doc, container, enabled, inline = fal
       .site-editor-vote-preview__button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d8b49d;border-radius:10px;background:#fffaf7;color:#75452f;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
       .site-editor-vote-preview__button:hover{background:#f8eee7;border-color:#a86f4c}
       .site-editor-vote-preview__heart{display:grid;place-items:center;box-sizing:border-box;width:28px;height:28px;flex:0 0 28px;border:1px solid #5f351f;border-radius:50%;background:linear-gradient(145deg,#965c3b,#673a22);color:#fffaf7;box-shadow:inset 0 1px 2px rgb(255 255 255 / 22%),0 1px 2px rgb(48 29 18 / 20%)}
-      .site-editor-vote-preview__heart svg{display:block;width:15px;height:15px;fill:currentColor;transform:translate(-1px,1px)}
+      .site-editor-vote-preview__heart svg{display:block;width:15px;height:15px;fill:currentColor;transform:translate(-.5px,.5px)}
       .site-editor-vote-preview__count{min-width:20px;padding:2px 6px;border-radius:999px;background:#f0e2d8;text-align:center;font-size:11px}
       .site-editor-vote-preview--inline .site-editor-vote-preview__button{box-sizing:border-box;width:min(100%,240px)}
       .site-editor-vote-preview__button.is-voted .site-editor-vote-preview__heart{border-color:#fff;background:#fff;color:#8a4d2e}
