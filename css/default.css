@@ -274,7 +274,8 @@ svg.wlh-svg-Icon path {
     }
 
     html[data-language="ka"] .mobile-menu .drawer__menu .sliderow__title {
-        font-family: system-ui, sans-serif !important;
+        font-family: "BPG Nino Mtavruli", sans-serif !important;
+        font-weight: 700 !important;
         line-height: 1.45;
         height: auto;
         min-height: 50px;
@@ -293,6 +294,25 @@ svg.wlh-svg-Icon path {
         grid-template-rows: none !important;
         grid-auto-rows: auto !important;
     }
+}
+
+/* Keep the Georgian navigation in the site's bold BPG display face. */
+html[data-language="ka"] .header__menu a,
+html[data-language="ka"] .header__menu a span,
+html[data-language="ka"] #pupsy-mobile-navigation a,
+html[data-language="ka"] #pupsy-mobile-navigation a span,
+html[data-language="ka"] #header-menu .sliderow__title,
+html[data-language="ka"] #header-menu .sliderow__title span,
+html[data-language="ka"] .mobile-menu .drawer__menu .sliderow__title,
+html[data-language="ka"] .mobile-menu .drawer__menu .sliderow__title span {
+    font-family: "BPG Nino Mtavruli", sans-serif !important;
+    font-weight: 700 !important;
+}
+
+html[data-language="ka"] :is(h1, h2, h3, h4, h5, h6, [role="heading"]),
+html[data-language="ka"] :is(h1, h2, h3, h4, h5, h6, [role="heading"]) * {
+    font-family: "BPG Nino Mtavruli", sans-serif !important;
+    font-weight: 700 !important;
 }
 
 @supports (-webkit-touch-callout: none) {
